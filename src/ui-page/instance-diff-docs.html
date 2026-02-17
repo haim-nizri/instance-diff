@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<!--
+  Instance Diff Viewer — Documentation UI Page
+  Deploy: Create UI Page named "instance-diff-docs", paste this XML.
+  Access: https://your-instance.service-now.com/instance-diff-docs.do
+-->
+<html>
+<head>
+  <title>Instance Diff Viewer — Documentation</title>
+  <style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --clr-primary: #4361ee;
+  --clr-text: #1e293b;
+  --clr-text-secondary: #64748b;
+  --clr-bg: #f8fafc;
+  --clr-white: #fff;
+  --clr-border: #e2e8f0;
+  --clr-code-bg: #f1f5f9;
+  --clr-match: #22c55e;
+  --clr-diff: #f59e0b;
+  --clr-source: #ef4444;
+  --clr-target: #6366f1;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--clr-text);
+  background: var(--clr-bg);
+  line-height: 1.6;
+}
+
+/* Header */
+.doc-header {
+  background: var(--clr-white);
+  border-bottom: 2px solid var(--clr-border);
+  padding: 20px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.doc-header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--clr-text);
+}
+.doc-header h1 span { color: var(--clr-primary); }
+.doc-header .header-links a {
+  color: var(--clr-primary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 6px 16px;
+  border: 1px solid var(--clr-primary);
+  border-radius: 6px;
+  transition: all .15s;
+}
+.doc-header .header-links a:hover {
+  background: var(--clr-primary);
+  color: #fff;
+}
+
+/* Layout */
+.doc-layout {
+  display: flex;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  gap: 32px;
+}
+
+/* Sidebar TOC */
+.doc-toc {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 80px;
+  align-self: flex-start;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+}
+.doc-toc h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--clr-text-secondary);
+  margin-bottom: 12px;
+}
+.doc-toc a {
+  display: block;
+  font-size: 13px;
+  color: var(--clr-text-secondary);
+  text-decoration: none;
+  padding: 5px 12px;
+  border-left: 2px solid transparent;
+  transition: all .15s;
+}
+.doc-toc a:hover,
+.doc-toc a.active {
+  color: var(--clr-primary);
+  border-left-color: var(--clr-primary);
+  background: rgba(67,97,238,.04);
+}
+
+/* Main content */
+.doc-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Sections */
+.doc-section {
+  background: var(--clr-white);
+  border-radius: 12px;
+  border: 1px solid var(--clr-border);
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.doc-section h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--clr-border);
+}
+.doc-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 20px 0 10px;
+  color: var(--clr-text);
+}
+.doc-section h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+  color: var(--clr-text-secondary);
+}
+.doc-section p {
+  margin-bottom: 12px;
+  color: var(--clr-text);
+}
+.doc-section ul, .doc-section ol {
+  margin: 0 0 12px 24px;
+}
+.doc-section li {
+  margin-bottom: 6px;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 48px 32px;
+}
+.hero h2 {
+  font-size: 28px;
+  border: none;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.hero p {
+  font-size: 16px;
+  color: var(--clr-text-secondary);
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+.hero .quick-start-steps {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.step-card {
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 10px;
+  padding: 20px;
+  width: 180px;
+  text-align: center;
+}
+.step-card .step-num {
+  display: inline-flex;
+  width: 32px; height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--clr-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.step-card .step-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.step-card .step-desc {
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+}
+
+/* Code blocks */
+.code-block {
+  position: relative;
+}
+.code-block .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--clr-white);
+  border: 1px solid var(--clr-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  opacity: 0;
+  transition: all .15s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  z-index: 2;
+}
+.code-block:hover .copy-btn { opacity: 1; }
+.code-block .copy-btn:hover {
+  background: var(--clr-primary);
+  color: #fff;
+  border-color: var(--clr-primary);
+}
+.code-block .copy-btn.copied {
+  background: #22c55e;
+  color: #fff;
+  border-color: #22c55e;
+  opacity: 1;
+}
+pre {
+  background: var(--clr-code-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+}
+code {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+}
+p code, li code {
+  background: var(--clr-code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  padding: 10px 14px;
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--clr-text-secondary);
+}
+td {
+  padding: 10px 14px;
+  border: 1px solid var(--clr-border);
+}
+
+/* Color dots */
+.color-dot {
+  display: inline-block;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.color-dot.match { background: var(--clr-match); }
+.color-dot.diff { background: var(--clr-diff); }
+.color-dot.source { background: var(--clr-source); }
+.color-dot.target { background: var(--clr-target); }
+
+/* File tree */
+.file-tree {
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  background: var(--clr-code-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 12px 0;
+}
+.file-tree .dir { color: var(--clr-primary); font-weight: 600; }
+.file-tree .comment { color: var(--clr-text-secondary); }
+
+/* Feature grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.feature-card {
+  background: var(--clr-bg);
+  border: 1px solid var(--clr-border);
+  border-radius: 10px;
+  padding: 20px;
+}
+.feature-card .feature-icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+.feature-card h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--clr-text);
+}
+.feature-card p {
+  font-size: 13px;
+  color: var(--clr-text-secondary);
+  margin: 0;
+}
+
+/* Tabs for script options */
+.script-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--clr-border);
+  margin-bottom: 20px;
+}
+.script-tab {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--clr-text-secondary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all .15s;
+}
+.script-tab:hover { color: var(--clr-text); }
+.script-tab.active {
+  color: var(--clr-primary);
+  border-bottom-color: var(--clr-primary);
+}
+.script-panel { display: none; }
+.script-panel.active { display: block; }
+
+/* Relation type badges */
+.rel-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rel-badge.outgoing { background: #dbeafe; color: #1e40af; }
+.rel-badge.incoming { background: #fce7f3; color: #9d174d; }
+.rel-badge.junction { background: #ede9fe; color: #5b21b6; }
+
+@media (max-width: 768px) {
+  .doc-layout { flex-direction: column; padding: 16px; }
+  .doc-toc { width: 100%; position: static; }
+  .hero .quick-start-steps { flex-direction: column; align-items: center; }
+  .doc-header { padding: 16px 20px; }
+  .doc-section { padding: 20px; }
+}
+
+  </style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1><span>Instance Diff</span> Viewer — Docs</h1>
+  <div class="header-links">
+    <a href="instance-diff.html">Open Viewer</a>
+  </div>
+</div>
+
+<div class="doc-layout">
+
+  <!-- Sidebar TOC -->
+  <nav class="doc-toc">
+    <h3>Contents</h3>
+    <a href="#quick-start">Quick Start</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#file-structure">File Structure</a>
+    <a href="#export-scripts">Export Scripts</a>
+    <a href="#relation-types">Relation Types</a>
+    <a href="#nested-relations">Nested Relations</a>
+    <a href="#viewer-features">Viewer Features</a>
+    <a href="#color-coding">Color Coding</a>
+    <a href="#json-format">JSON Format</a>
+    <a href="#full-scripts">Full Scripts</a>
+    <a href="#deployment">Deployment</a>
+  </nav>
+
+  <!-- Main content -->
+  <main class="doc-content">
+
+    <!-- Hero -->
+    <section id="quick-start" class="doc-section hero">
+      <h2>Instance Diff Viewer</h2>
+      <p>Compare ServiceNow instance data at the field level. Export records from two instances, drag them into the viewer, and see exactly what's different.</p>
+      <div class="quick-start-steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-title">Export</div>
+          <div class="step-desc">Run the background script on each instance</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-title">Load</div>
+          <div class="step-desc">Drag &amp; drop JSON files into the viewer</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-title">Compare</div>
+          <div class="step-desc">Click Compare to see field-level diffs</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-title">Review</div>
+          <div class="step-desc">Navigate records, filter by status</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="doc-section">
+      <h2>How It Works</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">&#x1f511;</div>
+          <h4>Business Key Matching</h4>
+          <p>Records are matched by business key (e.g. <code>name</code>, <code>user_name</code>) — not sys_id, which differs across instances.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x1f4bb;</div>
+          <h4>Client-Side</h4>
+          <p>All comparison logic runs in the browser. No data is sent to any server.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x1f50d;</div>
+          <h4>Deep Comparison</h4>
+          <p>Compares raw <code>value</code> and <code>display_value</code> for every field, outgoing ref, incoming record, and junction member.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">&#x1f500;</div>
+          <h4>Recursive Relations</h4>
+          <p>Nested relations at any depth — outgoing, incoming, and junction entries can each have sub-relations.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- File Structure -->
+    <section id="file-structure" class="doc-section">
+      <h2>File Structure</h2>
+      <div class="file-tree">
+        <span class="dir">src/</span><br/>
+        &#x251c;&#x2500;&#x2500; <span class="dir">ui-page/</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x251c;&#x2500;&#x2500; instance-diff.html <span class="comment">&#x2190; Standalone viewer</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x251c;&#x2500;&#x2500; instance-diff-sn.xml <span class="comment">&#x2190; SN UI Page wrapper</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x2514;&#x2500;&#x2500; instance-diff-docs-sn.xml <span class="comment">&#x2190; This docs page</span><br/>
+        &#x251c;&#x2500;&#x2500; <span class="dir">background-scripts/</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x2514;&#x2500;&#x2500; export-instance-data.js <span class="comment">&#x2190; Recursive export script</span><br/>
+        &#x251c;&#x2500;&#x2500; <span class="dir">export-scripts/</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x251c;&#x2500;&#x2500; export-data.js <span class="comment">&#x2190; Flat export script</span><br/>
+        &#x2502;&#x00a0;&#x00a0; &#x2514;&#x2500;&#x2500; relationship-discovery.js <span class="comment">&#x2190; Discover relationships</span><br/>
+        &#x2514;&#x2500;&#x2500; <span class="dir">styles/</span><br/>
+        &#x00a0;&#x00a0;&#x00a0; &#x2514;&#x2500;&#x2500; instance-diff.css <span class="comment">&#x2190; CSS reference</span><br/>
+        <br/>
+        <span class="dir">samples/</span><br/>
+        &#x251c;&#x2500;&#x2500; source-sys_user_group.json<br/>
+        &#x2514;&#x2500;&#x2500; target-sys_user_group.json
+      </div>
+    </section>
+
+    <!-- Export Scripts -->
+    <section id="export-scripts" class="doc-section">
+      <h2>Export Scripts</h2>
+
+      <div class="script-tabs">
+        <div class="script-tab active" onclick="switchTab('recursive')">Recursive Export</div>
+        <div class="script-tab" onclick="switchTab('flat')">Flat Export</div>
+        <div class="script-tab" onclick="switchTab('discovery')">Relationship Discovery</div>
+      </div>
+
+      <!-- Recursive Export -->
+      <div id="tab-recursive" class="script-panel active">
+        <h3>Recursive Export <code>background-scripts/export-instance-data.js</code></h3>
+        <p>Full-featured script. Supports nested relations to any depth — each outgoing, incoming, or junction entry can have its own sub-relations.</p>
+
+        <h4>Usage</h4>
+        <ol>
+          <li>Open <strong>Scripts - Background</strong> in your ServiceNow instance</li>
+          <li>Paste the script and configure <code>CONFIG</code></li>
+          <li>Run and copy the JSON output</li>
+          <li>Repeat on the second instance with the same config</li>
+          <li>Save each output as a <code>.json</code> file</li>
+        </ol>
+
+        <h4>CONFIG Reference</h4>
+<pre>var CONFIG = {
+    base_table: 'sys_script_include',      // Table to export
+    query: 'sys_scope=global^active=true', // Encoded query filter
+    identifiedBy: 'name',                  // Business key field
+    displayedBy: 'name',                   // Display label field
+    maxRecords: 5000,                      // Safety cap per query
+    ignoreFields: ['sys_created_on', 'sys_created_by',
+                   'sys_updated_on', 'sys_updated_by'],
+    relations: {
+        to: [       /* outgoing references */  ],
+        from: [     /* incoming references */   ],
+        junctions: [/* many-to-many */          ]
+    }
+};</pre>
+        <p><code>identifiedBy</code> can be a string (<code>'name'</code>) or an array of two fields (<code>['table', 'element']</code>) joined with <code>|</code>.</p>
+      </div>
+
+      <!-- Flat Export -->
+      <div id="tab-flat" class="script-panel">
+        <h3>Flat Export <code>export-scripts/export-data.js</code></h3>
+        <p>Simpler script without recursion. Exports base records with one level of outgoing refs, incoming refs, and junctions. Good for straightforward comparisons.</p>
+
+        <h4>CONFIG Reference</h4>
+<pre>var CONFIG = {
+    BASE_TABLE: 'sys_user_group',
+    QUERY_FILTER: 'active=true',
+    BUSINESS_KEY: 'name',
+    MAX_RECORDS: 0,
+    FIELDS: ['name', 'description', 'active', 'type'],
+    OUTGOING_REFS: {
+        'manager': { table: 'sys_user', display_field: 'name' }
+    },
+    INCOMING_REFS: {
+        'sys_user_group.parent': {
+            table: 'sys_user_group', field: 'parent',
+            display_field: 'name'
+        }
+    },
+    JUNCTIONS: {
+        'sys_user_grmember': {
+            junction_table: 'sys_user_grmember',
+            from_field: 'group', to_field: 'user',
+            to_table: 'sys_user', to_display_field: 'user_name'
+        }
+    },
+    RELATED_FIELDS: {
+        'sys_user': ['email', 'title', 'active']
+    }
+};</pre>
+      </div>
+
+      <!-- Discovery -->
+      <div id="tab-discovery" class="script-panel">
+        <h3>Relationship Discovery <code>export-scripts/relationship-discovery.js</code></h3>
+        <p>Run this first to discover what relationships exist for any table. Outputs JSON listing all outgoing reference fields, incoming references from other tables, and junction/M:N table candidates.</p>
+
+        <h4>Usage</h4>
+<pre>var TABLE_NAME = 'sys_user_group'; // Change this</pre>
+        <p>Paste into <strong>Scripts - Background</strong>, set the table name, and run. The output shows:</p>
+        <ul>
+          <li><strong>outgoing_refs</strong> — reference fields on this table pointing to other tables</li>
+          <li><strong>incoming_refs</strong> — fields on other tables pointing to this table</li>
+          <li><strong>junctions</strong> — tables with exactly 2 reference fields (one pointing here)</li>
+        </ul>
+        <p>Use the discovery output to configure the export script's <code>relations</code> section.</p>
+      </div>
+    </section>
+
+    <!-- Relation Types -->
+    <section id="relation-types" class="doc-section">
+      <h2>Relation Types</h2>
+
+      <h3><span class="rel-badge outgoing">Outgoing</span> <code>to</code> — Reference Fields</h3>
+      <p>Records this table points TO via reference fields. Each entry exports the referenced record's fields.</p>
+<pre>to: [
+    {
+        fromTable: 'sys_ui_policy',
+        via: 'sys_scope',         // reference field on base table
+        toTable: 'sys_scope'      // table being referenced
+    }
+]</pre>
+
+      <h3><span class="rel-badge incoming">Incoming</span> <code>from</code> — Child Records</h3>
+      <p>Records in OTHER tables that point back to the base table. Collected as arrays per parent record.</p>
+<pre>from: [
+    {
+        fromTable: 'sys_ui_policy_action',  // child table
+        via: 'ui_policy',                   // field pointing to base
+        toTable: 'sys_ui_policy',           // base table
+        identifiedBy: 'sys_id',             // business key for children
+        query: 'active=true'                // optional filter
+    }
+]</pre>
+
+      <h3><span class="rel-badge junction">Junction</span> <code>junctions</code> — Many-to-Many</h3>
+      <p>Relationships through a junction/M:N table (e.g., group membership through <code>sys_user_grmember</code>).</p>
+<pre>junctions: [
+    {
+        junctionTable: 'sys_user_grmember', // junction table
+        via: 'group',                       // field pointing to base
+        relatedTable: 'sys_user',           // the other side
+        relatedField: 'user',               // field pointing to related
+        query: ''                           // optional filter
+    }
+]</pre>
+    </section>
+
+    <!-- Nested Relations -->
+    <section id="nested-relations" class="doc-section">
+      <h2>Nested Relations</h2>
+      <p>Any relation entry can include a <code>relations</code> object to recursively fetch deeper levels. This works for all three types — outgoing, incoming, and junctions.</p>
+
+<pre>from: [
+    {
+        fromTable: 'sys_ui_policy_action',
+        via: 'ui_policy',
+        toTable: 'sys_ui_policy',
+        relations: {                        // go deeper!
+            to: [
+                {
+                    fromTable: 'sys_ui_policy_action',
+                    via: 'sys_scope',
+                    toTable: 'sys_scope'
+                }
+            ],
+            from: [],
+            junctions: []
+        }
+    }
+]</pre>
+      <p>Maximum recursion depth is <strong>5 levels</strong> (configurable via <code>MAX_DEPTH</code> in the script). The viewer renders nested diffs as expandable rows within each relation tab.</p>
+    </section>
+
+    <!-- Viewer Features -->
+    <section id="viewer-features" class="doc-section">
+      <h2>Viewer Features</h2>
+
+      <h3>Comparison Tabs</h3>
+      <p>Each record shows tabs for different comparison dimensions:</p>
+      <ul>
+        <li><strong>Fields</strong> — Side-by-side field comparison with <code>value</code> and <code>display_value</code></li>
+        <li><strong>Outgoing</strong> — Referenced records (e.g., manager, parent group)</li>
+        <li><strong>Incoming</strong> — Records in other tables pointing to this record</li>
+        <li><strong>Junctions</strong> — M:N related records through junction tables</li>
+      </ul>
+
+      <h3>Navigation</h3>
+      <ul>
+        <li><strong>Left sidebar</strong> lists all records with status badges and diff counts</li>
+        <li><strong>Filter chips</strong> at the top filter by status (Match / Diff / Source Only / Target Only)</li>
+        <li><strong>Search</strong> by business key</li>
+        <li>Click any record to see detailed comparison in the right panel</li>
+        <li>Expandable rows show nested relation diffs inline</li>
+      </ul>
+
+      <h3>Additional Features</h3>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h4>Drag &amp; Drop</h4>
+          <p>Drop JSON files directly onto the source or target zone.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Settings</h4>
+          <p>Configure diff behavior — ignore fields, comparison mode.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Export</h4>
+          <p>Export comparison results for reporting.</p>
+        </div>
+        <div class="feature-card">
+          <h4>Keyboard Nav</h4>
+          <p>Navigate through records using keyboard shortcuts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Color Coding -->
+    <section id="color-coding" class="doc-section">
+      <h2>Color Coding</h2>
+      <table>
+        <tr>
+          <th>Color</th>
+          <th>Status</th>
+          <th>Meaning</th>
+        </tr>
+        <tr>
+          <td><span class="color-dot match"></span> Green</td>
+          <td>Match</td>
+          <td>Record exists in both instances, all fields and relations are identical</td>
+        </tr>
+        <tr>
+          <td><span class="color-dot diff"></span> Yellow</td>
+          <td>Different</td>
+          <td>Record exists in both instances but has field or relation differences</td>
+        </tr>
+        <tr>
+          <td><span class="color-dot source"></span> Red</td>
+          <td>Source Only</td>
+          <td>Record exists only in the source instance</td>
+        </tr>
+        <tr>
+          <td><span class="color-dot target"></span> Blue</td>
+          <td>Target Only</td>
+          <td>Record exists only in the target instance</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- JSON Format -->
+    <section id="json-format" class="doc-section">
+      <h2>JSON Format</h2>
+      <p>The viewer expects JSON exports in this format:</p>
+<pre>{
+    "export_meta": {
+        "instance_name": "dev01",
+        "base_table": "sys_script_include",
+        "query": "active=true",
+        "exportedAt": "2024-01-15 10:30:00",
+        "totalRecords": 150
+    },
+    "schema": {
+        "fields": {
+            "sys_scope": {
+                "type": "reference",
+                "reference_table": "sys_scope"
+            }
+        }
+    },
+    "data": {
+        "base_records": [
+            {
+                "business_key": "MyScriptInclude",
+                "fields": {
+                    "name": {
+                        "value": "MyScriptInclude",
+                        "display_value": "MyScriptInclude"
+                    },
+                    "active": {
+                        "value": "true",
+                        "display_value": "true"
+                    }
+                },
+                "outgoing": { },
+                "incoming": { },
+                "junctions": { }
+            }
+        ]
+    }
+}</pre>
+      <p>Both export scripts produce this format. The <code>schema</code> section is optional but helps the viewer identify reference fields.</p>
+    </section>
+
+    <!-- Full Scripts -->
+    <section id="full-scripts" class="doc-section">
+      <h2>Full Scripts — Copy &amp; Paste</h2>
+      <p>Hover over any code block and click <strong>Copy</strong> to copy the full script to your clipboard. Paste directly into ServiceNow Scripts - Background.</p>
+
+      <h3>Recursive Export Script</h3>
+      <p><code>background-scripts/export-instance-data.js</code></p>
+      <pre id="full-script-recursive">Loading...</pre>
+
+      <h3>Relationship Discovery Script</h3>
+      <p><code>export-scripts/relationship-discovery.js</code></p>
+      <pre id="full-script-discovery">Loading...</pre>
+    </section>
+
+    <!-- Deployment -->
+    <section id="deployment" class="doc-section">
+      <h2>Deploying to ServiceNow</h2>
+
+      <h3>Viewer</h3>
+      <ol>
+        <li>Create a new <strong>UI Page</strong> named <code>instance-diff</code></li>
+        <li>Paste the contents of <code>instance-diff-sn.xml</code> into the XML field</li>
+        <li>Access at <code>https://your-instance.service-now.com/instance-diff.html</code></li>
+      </ol>
+
+      <h3>Documentation (this page)</h3>
+      <ol>
+        <li>Create a new <strong>UI Page</strong> named <code>instance-diff-docs</code></li>
+        <li>Paste the contents of <code>instance-diff-docs-sn.xml</code> into the XML field</li>
+        <li>Access at <code>https://your-instance.service-now.com/instance-diff-docs.do</code></li>
+      </ol>
+
+      <p>Both UI Pages are fully self-contained — all CSS and JavaScript are embedded inline.</p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+
+// Tab switching for export scripts section
+function switchTab(tabId) {
+    var tabs = document.querySelectorAll('.script-tab');
+    var panels = document.querySelectorAll('.script-panel');
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    panels.forEach(function(p) { p.classList.remove('active'); });
+
+    var activeTab = null;
+    tabs.forEach(function(t) {
+        if (t.textContent.toLowerCase().indexOf(tabId === 'recursive' ? 'recursive' : tabId === 'flat' ? 'flat' : 'discovery') !== -1) {
+            activeTab = t;
+        }
+    });
+    if (activeTab) activeTab.classList.add('active');
+
+    var panel = document.getElementById('tab-' + tabId);
+    if (panel) panel.classList.add('active');
+}
+
+// Inject full script content into placeholder <pre> blocks
+// (stored here in CDATA to avoid Jelly XML entity decoding issues)
+(function() {
+    var scripts = {
+        'full-script-recursive': '/*  Instance Data Exporter \u2014 Background Script\n    Run in: Scripts - Background\n    Outputs JSON in the exact format the Instance Diff Viewer expects.\n    Supports recursive nested relations to any depth.\n\n    Run on two instances with same config \u2192 save output as .json \u2192\n    drag both files into the viewer to compare.\n*/\n\nvar CONFIG = {\n    base_table: \'sys_script_include\',\n    query: \'sys_scope=global^active=true\',\n    identifiedBy: \'name\',       // field(s) used as business_key \u2014 string or [field1, field2]\n    displayedBy: \'name\',        // field used as display label\n    maxRecords: 5000,\n    ignoreFields: [\'sys_created_on\', \'sys_created_by\', \'sys_updated_on\', \'sys_updated_by\'],\n    relations: {\n        to: [\n            // Outgoing refs: records this table points TO (shown in \"Outgoing\" tab)\n            // { fromTable: \'sys_ui_policy\', via: \'sys_scope\', toTable: \'sys_scope\' }\n        ],\n        from: [\n            // Incoming refs: records in OTHER tables pointing back here (shown in \"Incoming\" tab)\n            // { fromTable: \'sys_ui_policy_action\', via: \'ui_policy\', toTable: \'sys_ui_policy\',\n            //   identifiedBy: \'sys_id\', query: \'\',\n            //   relations: { to: [], from: [], junctions: [] }\n            // }\n        ],\n        junctions: [\n            // Many-to-many through a junction/m2m table (shown in \"Junctions\" tab)\n            // { junctionTable: \'sys_user_grmember\', via: \'group\',\n            //   relatedTable: \'sys_user\', relatedField: \'user\', query: \'\',\n            //   relations: { to: [], from: [], junctions: [] }\n            // }\n        ]\n    }\n};\n\n(function(config) {\n    var CHUNK_SIZE = 3000;\n    var MAX_DEPTH = 5;\n\n    function chunk(arr, size) {\n        var out = [];\n        for (var i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));\n        return out;\n    }\n\n    function inQuery(ids, field) {\n        return ids.length > 0 ? field + \'IN\' + ids.join(\',\') : \'0=1\';\n    }\n\n    function indent(depth) {\n        var s = \'\';\n        for (var i = 0; i < depth; i++) s += \'  \';\n        return s;\n    }\n\n    function extractFields(gr, excludeSysId) {\n        var fields = {};\n        for (var prop in gr) {\n            try {\n                if (config.ignoreFields.indexOf(prop) !== -1) continue;\n                if (excludeSysId && prop === \'sys_id\') continue;\n                var val = gr.getValue(prop);\n                if (val !== null) {\n                    val = val.replace(/(\\r\\n|\\r)/g, \'\\n\');\n                    var dv = gr.getDisplayValue(prop) || \'\';\n                    if (dv) dv = (dv + \'\').replace(/(\\r\\n|\\r)/g, \'\\n\');\n                    fields[prop] = { value: val, display_value: dv };\n                }\n            } catch (e) { /* skip non-column props */ }\n        }\n        return fields;\n    }\n\n    function buildKey(gr, identifiedBy) {\n        identifiedBy = identifiedBy || config.identifiedBy || \'sys_id\';\n        if (Array.isArray(identifiedBy) && identifiedBy.length === 2) {\n            return gr.getValue(identifiedBy[0]) + \'|\' + gr.getValue(identifiedBy[1]);\n        }\n        var uid = gr.getValue(identifiedBy);\n        if (!uid) uid = gr.getValue(\'sys_id\');\n        return uid;\n    }\n\n    function processRelations(records, indexBySysId, tableName, relConfig, depth) {\n        if (!relConfig || depth > MAX_DEPTH) return;\n        var sysIds = [];\n        for (var id in indexBySysId) sysIds.push(id);\n        if (sysIds.length === 0) return;\n\n        var toRels = relConfig.to || [];\n        for (var ri = 0; ri < toRels.length; ri++) {\n            var rel = toRels[ri];\n            var collector = { ids: [], map: {} };\n            for (var si = 0; si < sysIds.length; si++) {\n                var sid = sysIds[si];\n                var idx = indexBySysId[sid];\n                var fieldData = records[idx].fields[rel.via];\n                if (fieldData && fieldData.value) {\n                    var val = fieldData.value;\n                    if (collector.ids.indexOf(val) === -1) collector.ids.push(val);\n                    if (!collector.map[val]) collector.map[val] = [];\n                    collector.map[val].push(sid);\n                }\n            }\n            if (collector.ids.length === 0) continue;\n            gs.print(indent(depth) + \'Outgoing: \' + tableName + \'.\' + rel.via +\n                     \' \\u2192 \' + rel.toTable + \' (\' + collector.ids.length + \' refs)\');\n            chunk(collector.ids, CHUNK_SIZE).forEach(function(c) {\n                var idField = (rel.toTable === \'sys_choice\') ? \'value\' : \'sys_id\';\n                var q = inQuery(c, idField);\n                if (rel.query) q = rel.query + \'^\' + q;\n                var gr = new GlideRecord(rel.toTable);\n                gr.addEncodedQuery(q);\n                gr.setLimit(config.maxRecords);\n                gr.query();\n                while (gr.next()) {\n                    var lookupKey = (idField === \'sys_id\') ? gr.getUniqueValue() : gr.getValue(idField);\n                    var outRec = {\n                        business_key: gr.getDisplayValue() || gr.getUniqueValue(),\n                        display_value: gr.getDisplayValue() || \'\',\n                        table: rel.toTable,\n                        fields: extractFields(gr, false)\n                    };\n                    if (rel.relations) {\n                        outRec.outgoing = {}; outRec.incoming = {}; outRec.junctions = {};\n                        var tempIndex = {};\n                        tempIndex[gr.getUniqueValue()] = 0;\n                        processRelations([outRec], tempIndex, rel.toTable, rel.relations, depth + 1);\n                    }\n                    var parents = collector.map[lookupKey] || [];\n                    for (var p = 0; p < parents.length; p++) {\n                        var pIdx = indexBySysId[parents[p]];\n                        if (pIdx !== undefined) records[pIdx].outgoing[rel.via] = outRec;\n                    }\n                }\n            });\n        }\n\n        var fromRels = relConfig.from || [];\n        for (var fi = 0; fi < fromRels.length; fi++) {\n            var frel = fromRels[fi];\n            var relationLabel = frel.fromTable + \'.\' + frel.via;\n            gs.print(indent(depth) + \'Incoming: \' + relationLabel + \' (\' + sysIds.length + \' parents)\');\n            var childRecords = [];\n            var childIndexBySysId = {};\n            chunk(sysIds, CHUNK_SIZE).forEach(function(c) {\n                var q = inQuery(c, frel.via);\n                if (frel.query) q = frel.query + \'^\' + q;\n                var gr = new GlideRecord(frel.fromTable);\n                gr.addEncodedQuery(q);\n                gr.setLimit(config.maxRecords);\n                gr.query();\n                while (gr.next()) {\n                    var parentSysId = gr.getValue(frel.via);\n                    var childRec = {\n                        business_key: buildKey(gr, frel.identifiedBy || \'sys_id\'),\n                        display_value: gr.getDisplayValue() || \'\',\n                        fields: extractFields(gr, false)\n                    };\n                    if (frel.relations) { childRec.outgoing = {}; childRec.incoming = {}; childRec.junctions = {}; }\n                    var pIdx = indexBySysId[parentSysId];\n                    if (pIdx !== undefined) {\n                        if (!records[pIdx].incoming[relationLabel]) records[pIdx].incoming[relationLabel] = [];\n                        records[pIdx].incoming[relationLabel].push(childRec);\n                        if (frel.relations) {\n                            var childSysId = gr.getUniqueValue();\n                            if (childIndexBySysId[childSysId] === undefined) {\n                                childIndexBySysId[childSysId] = childRecords.length;\n                                childRecords.push(childRec);\n                            }\n                        }\n                    }\n                }\n            });\n            if (frel.relations && childRecords.length > 0) {\n                processRelations(childRecords, childIndexBySysId, frel.fromTable, frel.relations, depth + 1);\n            }\n        }\n\n        var juncRels = relConfig.junctions || [];\n        for (var ji = 0; ji < juncRels.length; ji++) {\n            var jrel = juncRels[ji];\n            gs.print(indent(depth) + \'Junction: \' + jrel.junctionTable +\n                     \' (\' + jrel.via + \' \\u2192 \' + jrel.relatedField + \' \\u2192 \' + jrel.relatedTable + \')\');\n            var junctionPairs = [], relatedIds = [];\n            chunk(sysIds, CHUNK_SIZE).forEach(function(c) {\n                var q = inQuery(c, jrel.via);\n                if (jrel.query) q = jrel.query + \'^\' + q;\n                var grJ = new GlideRecord(jrel.junctionTable);\n                grJ.addEncodedQuery(q); grJ.setLimit(config.maxRecords); grJ.query();\n                while (grJ.next()) {\n                    var parentSysId = grJ.getValue(jrel.via);\n                    var relatedSysId = grJ.getValue(jrel.relatedField);\n                    if (parentSysId && relatedSysId) {\n                        junctionPairs.push({ parentSysId: parentSysId, relatedSysId: relatedSysId });\n                        if (relatedIds.indexOf(relatedSysId) === -1) relatedIds.push(relatedSysId);\n                    }\n                }\n            });\n            var relatedRecords = {}, relatedList = [], relatedIndex = {};\n            if (relatedIds.length > 0) {\n                chunk(relatedIds, CHUNK_SIZE).forEach(function(c) {\n                    var grR = new GlideRecord(jrel.relatedTable);\n                    grR.addEncodedQuery(inQuery(c, \'sys_id\')); grR.setLimit(config.maxRecords); grR.query();\n                    while (grR.next()) {\n                        var rSysId = grR.getUniqueValue();\n                        var relRec = { business_key: grR.getDisplayValue() || rSysId, display_value: grR.getDisplayValue() || \'\', fields: extractFields(grR, false) };\n                        if (jrel.relations) { relRec.outgoing = {}; relRec.incoming = {}; relRec.junctions = {}; }\n                        relatedRecords[rSysId] = relRec;\n                        if (jrel.relations) { relatedIndex[rSysId] = relatedList.length; relatedList.push(relRec); }\n                    }\n                });\n            }\n            if (jrel.relations && relatedList.length > 0) {\n                processRelations(relatedList, relatedIndex, jrel.relatedTable, jrel.relations, depth + 1);\n            }\n            for (var pi = 0; pi < junctionPairs.length; pi++) {\n                var pair = junctionPairs[pi];\n                var pIdx = indexBySysId[pair.parentSysId];\n                if (pIdx === undefined) continue;\n                if (!records[pIdx].junctions[jrel.junctionTable]) records[pIdx].junctions[jrel.junctionTable] = [];\n                var related = relatedRecords[pair.relatedSysId] || { business_key: pair.relatedSysId, display_value: pair.relatedSysId, fields: {} };\n                records[pIdx].junctions[jrel.junctionTable].push({ related_record: related });\n            }\n            gs.print(indent(depth) + \'  \' + junctionPairs.length + \' pairs, \' + relatedIds.length + \' unique related\');\n        }\n    }\n\n    var baseRecords = [], baseIndexBySysId = {};\n    var excludeSysId = config.identifiedBy !== \'sys_id\';\n    var gr = new GlideRecord(config.base_table);\n    if (config.query) gr.addEncodedQuery(config.query);\n    gr.setLimit(config.maxRecords);\n    gr.orderBy(config.identifiedBy || \'sys_id\');\n    gr.query();\n    while (gr.next()) {\n        var sysId = gr.getUniqueValue();\n        var rec = { business_key: buildKey(gr), fields: extractFields(gr, excludeSysId), outgoing: {}, incoming: {}, junctions: {} };\n        baseIndexBySysId[sysId] = baseRecords.length;\n        baseRecords.push(rec);\n    }\n    gs.print(\'Exported \' + baseRecords.length + \' base records from \' + config.base_table);\n    processRelations(baseRecords, baseIndexBySysId, config.base_table, config.relations, 0);\n\n    var schemaFields = {};\n    try {\n        var td = new GlideTableDescriptor(config.base_table);\n        var edList = td.getElementDescriptors();\n        for (var i = 0; i < edList.size(); i++) {\n            var ed = edList.get(i);\n            var internalType = ed.getInternalType() + \'\';\n            if (internalType === \'reference\' || internalType === \'glide_list\') {\n                schemaFields[ed.getName() + \'\'] = { type: \'reference\', reference_table: ed.getReference() + \'\' };\n            }\n        }\n    } catch (e) { /* GlideTableDescriptor may not be available */ }\n\n    gs.print(JSON.stringify({\n        export_meta: { instance_name: gs.getProperty(\'instance_name\', \'unknown\'), base_table: config.base_table, query: config.query, exportedAt: new GlideDateTime().getDisplayValue(), totalRecords: baseRecords.length },\n        schema: Object.keys(schemaFields).length > 0 ? { fields: schemaFields } : null,\n        data: { base_records: baseRecords }\n    }, null, 2));\n})(CONFIG);',
+
+        'full-script-discovery': '/**\n * Relationship Discovery Script for ServiceNow\n * Run this as a Background Script to discover all relationships for a given table.\n * Output: JSON describing outgoing refs, incoming refs, and junction tables.\n */\n\nvar TABLE_NAME = \'sys_user_group\'; // <-- Change this\n\n(function discoverRelationships(tableName) {\n    var result = {\n        table: tableName,\n        discovered_at: new GlideDateTime().getDisplayValue(),\n        instance: gs.getProperty(\'instance_name\'),\n        outgoing_refs: {},\n        incoming_refs: {},\n        junctions: {}\n    };\n\n    // 1. Outgoing references\n    var dictGR = new GlideRecord(\'sys_dictionary\');\n    dictGR.addQuery(\'name\', tableName);\n    dictGR.addQuery(\'internal_type\', \'reference\');\n    dictGR.addQuery(\'active\', true);\n    dictGR.query();\n    while (dictGR.next()) {\n        var fieldName = dictGR.element.toString();\n        var refTable = dictGR.reference.toString();\n        if (!fieldName || !refTable) continue;\n        var displayField = _getDisplayField(refTable);\n        result.outgoing_refs[fieldName] = {\n            table: refTable, display_field: displayField,\n            label: dictGR.column_label.toString() || fieldName\n        };\n    }\n\n    // 2. Incoming references\n    var inGR = new GlideRecord(\'sys_dictionary\');\n    inGR.addQuery(\'internal_type\', \'reference\');\n    inGR.addQuery(\'reference\', tableName);\n    inGR.addQuery(\'active\', true);\n    inGR.query();\n    while (inGR.next()) {\n        var srcTable = inGR.name.toString();\n        var srcField = inGR.element.toString();\n        if (!srcTable || !srcField) continue;\n        var key = srcTable + \'.\' + srcField;\n        var displayField = _getDisplayField(srcTable);\n        result.incoming_refs[key] = {\n            table: srcTable, field: srcField,\n            display_field: displayField,\n            label: inGR.column_label.toString() || srcField\n        };\n    }\n\n    // 3. Junction/M:N tables\n    var junctionCandidates = {};\n    var jGR = new GlideRecord(\'sys_dictionary\');\n    jGR.addQuery(\'internal_type\', \'reference\');\n    jGR.addQuery(\'reference\', tableName);\n    jGR.addQuery(\'active\', true);\n    jGR.query();\n    while (jGR.next()) {\n        var jTable = jGR.name.toString();\n        var jField = jGR.element.toString();\n        if (!jTable || !jField) continue;\n        if (!junctionCandidates[jTable]) junctionCandidates[jTable] = { from_field: jField };\n    }\n    for (var candTable in junctionCandidates) {\n        var refFields = [];\n        var dGR = new GlideRecord(\'sys_dictionary\');\n        dGR.addQuery(\'name\', candTable);\n        dGR.addQuery(\'internal_type\', \'reference\');\n        dGR.addQuery(\'active\', true);\n        dGR.query();\n        while (dGR.next()) {\n            refFields.push({ field: dGR.element.toString(), reference: dGR.reference.toString() });\n        }\n        if (refFields.length === 2) {\n            var fromField = junctionCandidates[candTable].from_field;\n            var toField, toTable;\n            for (var i = 0; i < refFields.length; i++) {\n                if (refFields[i].field !== fromField) { toField = refFields[i].field; toTable = refFields[i].reference; }\n            }\n            if (toField && toTable) {\n                var toDisplay = _getDisplayField(toTable);\n                result.junctions[candTable] = {\n                    junction_table: candTable, from_field: fromField,\n                    to_field: toField, to_table: toTable, to_display_field: toDisplay\n                };\n            }\n        }\n    }\n\n    var output = JSON.stringify(result, null, 2);\n    gs.info(\'=== RELATIONSHIP DISCOVERY OUTPUT ===\');\n    gs.info(output);\n    gs.info(\'=== END OUTPUT ===\');\n    gs.print(output);\n\n    function _getDisplayField(table) {\n        var descGR = new GlideRecord(\'sys_dictionary\');\n        descGR.addQuery(\'name\', table);\n        descGR.addQuery(\'display\', true);\n        descGR.setLimit(1);\n        descGR.query();\n        if (descGR.next()) return descGR.element.toString();\n        return \'name\';\n    }\n})(TABLE_NAME);'
+    };
+
+    for (var id in scripts) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = scripts[id];
+    }
+})();
+
+// Wrap all <pre> blocks with copy buttons
+(function() {
+    var pres = document.querySelectorAll('pre');
+    pres.forEach(function(pre) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        var btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', function() {
+            var text = pre.textContent;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(function() {
+                    btn.textContent = 'Copied!';
+                    btn.classList.add('copied');
+                    setTimeout(function() {
+                        btn.textContent = 'Copy';
+                        btn.classList.remove('copied');
+                    }, 2000);
+                });
+            } else {
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(function() {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }
+        });
+        wrapper.appendChild(btn);
+    });
+})();
+
+// TOC active state on scroll
+(function() {
+    var links = document.querySelectorAll('.doc-toc a');
+    var sections = [];
+    links.forEach(function(link) {
+        var id = link.getAttribute('href').replace('#', '');
+        var el = document.getElementById(id);
+        if (el) sections.push({ id: id, el: el, link: link });
+    });
+
+    window.addEventListener('scroll', function() {
+        var scrollY = window.scrollY + 100;
+        var current = sections[0];
+        for (var i = 0; i < sections.length; i++) {
+            if (sections[i].el.offsetTop <= scrollY) current = sections[i];
+        }
+        links.forEach(function(l) { l.classList.remove('active'); });
+        if (current) current.link.classList.add('active');
+    });
+})();
+
+</script>
+
+</body>
+</html>

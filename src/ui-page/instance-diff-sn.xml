@@ -1,0 +1,2380 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+<!--
+  Instance Diff Viewer — ServiceNow UI Page
+  Deploy: Create UI Page named "instance-diff", paste this XML.
+  Access: https://your-instance.service-now.com/instance-diff.do
+-->
+<html>
+<head>
+  <title>Instance Diff Viewer</title>
+  <style>
+<![CDATA[
+/* ============================================================
+   Instance Diff Viewer — Embedded CSS
+   ============================================================ */
+:root {
+  --clr-match:       #22c55e;
+  --clr-match-bg:    #f0fdf4;
+  --clr-diff:        #f59e0b;
+  --clr-diff-bg:     #fffbeb;
+  --clr-source-only: #ef4444;
+  --clr-source-bg:   #fef2f2;
+  --clr-target-only: #6366f1;
+  --clr-target-bg:   #eef2ff;
+  --clr-border:      #e2e8f0;
+  --clr-bg:          #f8fafc;
+  --clr-bg-alt:      #f1f5f9;
+  --clr-text:        #1e293b;
+  --clr-text-secondary: #64748b;
+  --clr-primary:     #4361ee;
+  --clr-primary-hover: #3b54d4;
+  --nav-width:       300px;
+  --header-height:   56px;
+  --summary-height:  44px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+  font-size: 14px; color: var(--clr-text); background: var(--clr-bg);
+  overflow: hidden; height: 100vh;
+}
+
+/* Header */
+.header {
+  height: var(--header-height); background: #fff; color: var(--clr-text);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px; z-index: 10;
+  border-bottom: 2px solid var(--clr-border);
+}
+.header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; letter-spacing: -0.01em; color: var(--clr-text); }
+.header-actions { display: flex; gap: 8px; margin-left: auto; align-items: center; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border: none; border-radius: 8px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.btn-primary { background: var(--clr-primary); color: #fff; }
+.btn-primary:hover { background: var(--clr-primary-hover); }
+.btn-primary:disabled { background: #a5b4fc; cursor: not-allowed; }
+.btn-secondary { background: #fff; border: 1px solid var(--clr-border); color: var(--clr-text); }
+.btn-secondary:hover { background: var(--clr-bg-alt); }
+.btn-outline { background: #fff; border: 1px solid var(--clr-border); color: var(--clr-text); }
+.btn-outline:hover { background: var(--clr-bg-alt); }
+
+/* File inputs */
+.file-input-wrap { position: relative; display: inline-flex; align-items: center; }
+.file-input-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.file-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; background: #fff; color: var(--clr-text);
+  border: 1px solid var(--clr-border); border-radius: 20px;
+  font-size: 13px; cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.file-label:hover { background: var(--clr-bg-alt); }
+.file-label.loaded { background: var(--clr-match-bg); color: #166534; border-color: var(--clr-match); }
+
+/* Summary bar */
+.summary-bar {
+  height: var(--summary-height); background: #fff;
+  border-bottom: 1px solid var(--clr-border);
+  display: flex; align-items: center; padding: 0 24px; gap: 20px; font-size: 13px;
+}
+.summary-stat { display: inline-flex; align-items: center; gap: 5px; }
+.summary-stat .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot-total  { background: #94a3b8; }
+.dot-match  { background: var(--clr-match); }
+.dot-diff   { background: var(--clr-diff); }
+.dot-source { background: var(--clr-source-only); }
+.dot-target { background: var(--clr-target-only); }
+.summary-instances { margin-left: auto; color: var(--clr-text-secondary); font-size: 12px; }
+
+/* Main layout */
+.main-layout { display: flex; height: calc(100vh - var(--header-height) - var(--summary-height)); }
+
+/* Nav panel */
+.nav-panel {
+  width: var(--nav-width); min-width: var(--nav-width);
+  border-right: 1px solid var(--clr-border);
+  display: flex; flex-direction: column; background: #fff;
+}
+.nav-filter { padding: 10px 12px; border-bottom: 1px solid var(--clr-border); }
+.nav-filter input {
+  width: 100%; padding: 8px 12px; border: 1px solid var(--clr-border);
+  border-radius: 8px; font-size: 13px; outline: none; background: var(--clr-bg);
+}
+.nav-filter input:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+.nav-filter-buttons {
+  display: flex; gap: 6px; padding: 8px 12px;
+  border-bottom: 1px solid var(--clr-border); flex-wrap: wrap;
+}
+.filter-chip {
+  padding: 3px 10px; border-radius: 16px; font-size: 11px; cursor: pointer;
+  border: 1px solid var(--clr-border); background: #fff;
+  transition: all .15s; user-select: none; font-weight: 500;
+}
+.filter-chip[data-filter="match"].active   { background: var(--clr-match-bg); color: #166534; border-color: var(--clr-match); }
+.filter-chip[data-filter="diff"].active    { background: var(--clr-diff-bg); color: #92400e; border-color: var(--clr-diff); }
+.filter-chip[data-filter="source"].active  { background: var(--clr-source-bg); color: #991b1b; border-color: var(--clr-source-only); }
+.filter-chip[data-filter="target"].active  { background: var(--clr-target-bg); color: #3730a3; border-color: var(--clr-target-only); }
+.nav-tree { flex: 1; overflow-y: auto; padding: 6px 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; cursor: pointer; font-size: 13px;
+  transition: all .1s; user-select: none; border-left: 3px solid transparent;
+}
+.nav-item:hover { background: var(--clr-bg); }
+.nav-item.selected { background: #eef2ff; border-left-color: var(--clr-primary); font-weight: 500; }
+.nav-icon { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.nav-icon.match       { background: var(--clr-match); }
+.nav-icon.diff        { background: var(--clr-diff); }
+.nav-icon.source-only { background: var(--clr-source-only); }
+.nav-icon.target-only { background: var(--clr-target-only); }
+.nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Detail panel */
+.detail-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--clr-bg); }
+.detail-header {
+  padding: 14px 24px; border-bottom: 1px solid var(--clr-border); background: #fff;
+  font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 12px;
+}
+.detail-status-badge {
+  padding: 3px 12px; border-radius: 16px; font-size: 11px; font-weight: 600;
+}
+.badge-match       { background: #dcfce7; color: #166534; }
+.badge-diff        { background: #fef3c7; color: #92400e; }
+.badge-source-only { background: #fee2e2; color: #991b1b; }
+.badge-target-only { background: #e0e7ff; color: #3730a3; }
+
+/* Tabs */
+.tabs { display: flex; border-bottom: 1px solid var(--clr-border); background: #fff; padding: 0 24px; }
+.tab {
+  padding: 10px 16px; font-size: 13px; cursor: pointer;
+  border-bottom: 2px solid transparent; transition: all .15s;
+  user-select: none; color: var(--clr-text-secondary); font-weight: 500;
+}
+.tab:hover { color: var(--clr-text); }
+.tab.active { color: var(--clr-primary); border-bottom-color: var(--clr-primary); }
+.tab .tab-count {
+  font-size: 10px; margin-left: 4px; padding: 2px 7px;
+  border-radius: 10px; background: var(--clr-bg-alt); color: var(--clr-text-secondary);
+  font-weight: 600;
+}
+.tab.active .tab-count { background: #e0e7ff; color: var(--clr-primary); }
+
+/* Tab content */
+.tab-content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Diff tables */
+.diff-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;
+  border: 1px solid var(--clr-border); border-radius: 10px; overflow: hidden; }
+.diff-table th {
+  text-align: left; padding: 10px 14px; background: var(--clr-bg-alt);
+  border-bottom: 1px solid var(--clr-border); font-weight: 600;
+  color: var(--clr-text-secondary); font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.03em; position: sticky; top: 0; z-index: 1;
+}
+.diff-table td {
+  padding: 10px 14px; border-bottom: 1px solid var(--clr-border);
+  vertical-align: top; max-width: 400px; word-break: break-word;
+}
+.diff-table tr:last-child td { border-bottom: none; }
+.diff-table tr.row-match  td { background: var(--clr-match-bg); }
+.diff-table tr.row-diff   td { background: var(--clr-diff-bg); }
+.diff-table tr.row-source td { background: var(--clr-source-bg); }
+.diff-table tr.row-target td { background: var(--clr-target-bg); }
+.diff-table .status-cell { font-size: 11px; font-weight: 600; text-transform: uppercase; white-space: nowrap; }
+.status-match  { color: #16a34a; }
+.status-diff   { color: #d97706; }
+.status-source { color: #dc2626; }
+.status-target { color: #4f46e5; }
+.cell-empty { color: var(--clr-text-secondary); font-style: italic; }
+
+/* Welcome / Empty states */
+.welcome-state, .empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; color: var(--clr-text-secondary); gap: 12px; text-align: center; padding: 40px;
+}
+.welcome-state .icon, .empty-state .icon { font-size: 48px; opacity: .3; }
+.welcome-state h2 { font-size: 20px; color: var(--clr-text); font-weight: 600; }
+.welcome-state p { max-width: 420px; line-height: 1.6; }
+
+/* Drop overlay */
+.drop-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(67,97,238,.06); border: 3px dashed var(--clr-primary);
+  z-index: 100; align-items: center; justify-content: center;
+  font-size: 22px; color: var(--clr-primary); font-weight: 600;
+}
+.drop-overlay.visible { display: flex; }
+
+/* Settings overlay */
+.settings-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5);
+  z-index: 50; align-items: center; justify-content: center;
+}
+.settings-overlay.visible { display: flex; }
+.settings-panel {
+  background: #fff; border-radius: 12px; padding: 24px; width: 420px;
+  max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,.15);
+}
+.settings-panel h3 { margin-bottom: 16px; font-size: 16px; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--clr-border);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 13px; font-weight: 500; }
+.setting-desc { font-size: 11px; color: var(--clr-text-secondary); margin-top: 2px; }
+.toggle { position: relative; width: 40px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle .slider {
+  position: absolute; inset: 0; background: #cbd5e1; border-radius: 22px;
+  cursor: pointer; transition: .2s;
+}
+.toggle .slider::before {
+  content: ''; position: absolute; width: 16px; height: 16px;
+  left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s;
+}
+.toggle input:checked + .slider { background: var(--clr-primary); }
+.toggle input:checked + .slider::before { transform: translateX(18px); }
+
+/* Expandable related record rows */
+.expandable-row { cursor: pointer; }
+.expandable-row:hover { filter: brightness(0.97); }
+.expand-chevron {
+  display: inline-block; width: 16px; font-size: 11px;
+  transition: transform .15s; color: var(--clr-text-secondary);
+}
+.expand-chevron.open { transform: rotate(90deg); }
+.field-diffs-row td { padding: 0 !important; border-bottom: 1px solid var(--clr-border); }
+.field-diffs-container {
+  margin: 6px 14px 10px 28px; border: 1px solid var(--clr-border);
+  border-radius: 8px; overflow: hidden; background: #fff;
+}
+.field-diffs-container .diff-table { font-size: 12px; border: none; border-radius: 0; }
+.field-diffs-container .diff-table th {
+  padding: 6px 10px; font-size: 11px; background: var(--clr-bg-alt);
+}
+.field-diffs-container .diff-table td { padding: 6px 10px; max-width: 300px; }
+.field-diff-count {
+  font-size: 10px; padding: 2px 6px; border-radius: 10px;
+  background: #fef3c7; color: #92400e; margin-left: 6px; font-weight: 600;
+}
+
+@media (max-width: 768px) { .nav-panel { width: 220px; min-width: 220px; } }
+
+/* ============================================================
+   Live Compare Mode — CSS
+   ============================================================ */
+
+/* Mode toggle pill */
+.mode-toggle {
+  display: inline-flex; background: var(--clr-bg-alt); border-radius: 8px;
+  padding: 2px; gap: 2px;
+}
+.mode-toggle-btn {
+  padding: 5px 14px; border: none; border-radius: 6px; font-size: 12px;
+  font-weight: 500; cursor: pointer; background: transparent;
+  color: var(--clr-text-secondary); transition: all .15s; white-space: nowrap;
+}
+.mode-toggle-btn.active {
+  background: #fff; color: var(--clr-text); box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+/* Header action groups */
+.header-action-group { display: flex; gap: 8px; align-items: center; }
+.header-action-group.hidden { display: none; }
+
+/* Live config panel */
+.live-config-panel {
+  display: none; flex-direction: column; align-items: center;
+  padding: 40px 24px; overflow-y: auto; height: 100%; gap: 0;
+}
+.live-config-panel.visible { display: flex; }
+.live-config-inner { width: 100%; max-width: 720px; }
+.live-config-inner h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.live-config-inner .subtitle { font-size: 13px; color: var(--clr-text-secondary); margin-bottom: 24px; }
+
+/* Config sections */
+.config-section {
+  background: #fff; border: 1px solid var(--clr-border); border-radius: 10px;
+  padding: 20px; margin-bottom: 16px;
+}
+.config-section h3 {
+  font-size: 14px; font-weight: 600; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.config-section h3 .section-icon { font-size: 16px; opacity: .5; }
+.config-row {
+  display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start;
+}
+.config-row:last-child { margin-bottom: 0; }
+.config-col { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.config-label { font-size: 12px; font-weight: 500; color: var(--clr-text-secondary); }
+.config-input {
+  width: 100%; padding: 8px 12px; border: 1px solid var(--clr-border);
+  border-radius: 8px; font-size: 13px; outline: none; background: #fff;
+  font-family: inherit;
+}
+.config-input:focus { border-color: var(--clr-primary); box-shadow: 0 0 0 3px rgba(67,97,238,.12); }
+select.config-input { cursor: pointer; }
+
+/* Autocomplete */
+.autocomplete-wrap { position: relative; }
+.autocomplete-dropdown {
+  display: none; position: absolute; top: 100%; left: 0; right: 0;
+  background: #fff; border: 1px solid var(--clr-border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.1); max-height: 240px; overflow-y: auto;
+  z-index: 20; margin-top: 4px;
+}
+.autocomplete-dropdown.visible { display: block; }
+.autocomplete-item {
+  padding: 8px 12px; cursor: pointer; font-size: 13px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.autocomplete-item:hover { background: var(--clr-bg); }
+.autocomplete-item .table-name { font-weight: 500; }
+.autocomplete-item .table-label { font-size: 11px; color: var(--clr-text-secondary); }
+
+/* Relationship checkboxes */
+.rel-group { margin-bottom: 14px; }
+.rel-group:last-child { margin-bottom: 0; }
+.rel-group-title {
+  font-size: 12px; font-weight: 600; color: var(--clr-text-secondary);
+  text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px;
+}
+.rel-check-list { display: flex; flex-direction: column; gap: 4px; }
+.rel-check-item {
+  display: flex; align-items: center; gap: 8px; padding: 4px 8px;
+  border-radius: 6px; font-size: 13px; cursor: pointer;
+}
+.rel-check-item:hover { background: var(--clr-bg); }
+.rel-check-item input[type="checkbox"] { margin: 0; cursor: pointer; }
+.rel-check-item .rel-detail { font-size: 11px; color: var(--clr-text-secondary); margin-left: auto; }
+.rel-placeholder { font-size: 12px; color: var(--clr-text-secondary); font-style: italic; padding: 8px 0; }
+
+/* Progress overlay */
+.progress-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(15,23,42,.5);
+  z-index: 60; align-items: center; justify-content: center;
+}
+.progress-overlay.visible { display: flex; }
+.progress-panel {
+  background: #fff; border-radius: 12px; padding: 32px; width: 400px;
+  max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,.15); text-align: center;
+}
+.progress-spinner {
+  width: 40px; height: 40px; border: 3px solid var(--clr-border);
+  border-top-color: var(--clr-primary); border-radius: 50%;
+  animation: spin .8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.progress-step { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.progress-detail { font-size: 12px; color: var(--clr-text-secondary); margin-bottom: 16px; }
+.progress-error {
+  display: none; background: #fef2f2; color: #991b1b; padding: 10px 14px;
+  border-radius: 8px; font-size: 13px; margin-bottom: 12px; text-align: left;
+}
+.progress-error.visible { display: block; }
+
+/* Credential section */
+.credential-section {
+  border: 1px dashed var(--clr-border); border-radius: 8px; padding: 16px;
+  background: var(--clr-bg);
+}
+.credential-section .config-label { color: var(--clr-text-secondary); }
+]]>
+  </style>
+</head>
+<body>
+
+<div class="drop-overlay" id="dropOverlay">Drop JSON file here</div>
+
+<div class="progress-overlay" id="progressOverlay">
+  <div class="progress-panel">
+    <div class="progress-spinner" id="progressSpinner"></div>
+    <div class="progress-step" id="progressStep">Preparing...</div>
+    <div class="progress-detail" id="progressDetail"></div>
+    <div class="progress-error" id="progressError"></div>
+    <button class="btn btn-secondary" onclick="cancelLiveCompare()">Cancel</button>
+  </div>
+</div>
+
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel">
+    <h3>Comparison Settings</h3>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Case-insensitive matching</div>
+        <div class="setting-desc">Ignore case when comparing field values</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="settCaseInsensitive" checked="checked"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Ignore system fields</div>
+        <div class="setting-desc">Skip sys_created_on, sys_updated_on, etc.</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="settIgnoreSysFields" checked="checked"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Compare display values</div>
+        <div class="setting-desc">Use display_value for references instead of sys_id</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="settCompareDisplay" checked="checked"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div>
+        <div class="setting-label">Show matching fields</div>
+        <div class="setting-desc">Include fields that are identical in both instances</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="settShowMatching" checked="checked"/>
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div style="margin-top:16px;text-align:right">
+      <button class="btn btn-primary" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <h1>Instance Diff Viewer</h1>
+  <div class="mode-toggle">
+    <button class="mode-toggle-btn active" id="modeFileBtn" onclick="setMode('file')">File Upload</button>
+    <button class="mode-toggle-btn" id="modeLiveBtn" onclick="setMode('live')">Live Compare</button>
+  </div>
+  <div class="header-actions">
+    <div class="header-action-group" id="fileUploadActions">
+      <div class="file-input-wrap">
+        <label class="file-label" id="sourceLbl">Source JSON</label>
+        <input type="file" id="sourceFile" accept=".json" onchange="handleFileLoad(this, 'source')"/>
+      </div>
+      <div class="file-input-wrap">
+        <label class="file-label" id="targetLbl">Target JSON</label>
+        <input type="file" id="targetFile" accept=".json" onchange="handleFileLoad(this, 'target')"/>
+      </div>
+      <button class="btn btn-primary" id="compareBtn" disabled="disabled" onclick="runComparison()">Compare</button>
+    </div>
+    <div class="header-action-group hidden" id="liveCompareActions">
+      <button class="btn btn-primary" id="liveCompareBtn" disabled="disabled" onclick="executeLiveCompare()">Compare Instances</button>
+    </div>
+    <button class="btn btn-secondary" onclick="openSettings()">Settings</button>
+    <button class="btn btn-secondary" id="exportBtn" style="display:none" onclick="exportReport()">Export</button>
+  </div>
+</div>
+
+<div class="summary-bar" id="summaryBar">
+  <span style="color:var(--clr-text-secondary)">Load source and target JSON files to begin comparison</span>
+</div>
+
+<div class="main-layout">
+  <div class="nav-panel" id="navPanel" style="display:none">
+    <div class="nav-filter">
+      <input type="text" id="navSearch" placeholder="Filter records..." oninput="filterNav()"/>
+    </div>
+    <div class="nav-filter-buttons">
+      <span class="filter-chip active" data-filter="match" onclick="toggleChip(this)">Match</span>
+      <span class="filter-chip active" data-filter="diff" onclick="toggleChip(this)">Different</span>
+      <span class="filter-chip active" data-filter="source" onclick="toggleChip(this)">Source Only</span>
+      <span class="filter-chip active" data-filter="target" onclick="toggleChip(this)">Target Only</span>
+    </div>
+    <div class="nav-tree" id="navTree"></div>
+  </div>
+
+  <div class="detail-panel" id="detailPanel">
+    <div class="welcome-state" id="welcomeState">
+      <div class="icon">&#x2194;</div>
+      <h2>Instance Diff Viewer</h2>
+      <p>Upload JSON exports from two ServiceNow instances to see a detailed, field-level comparison of records, references, and relationships.</p>
+      <p style="font-size:12px;margin-top:8px">Supports drag and drop</p>
+    </div>
+    <div class="live-config-panel" id="liveConfigPanel">
+      <div class="live-config-inner">
+        <h2>Live Instance Compare</h2>
+        <p class="subtitle">Select a table, configure relationships, and compare directly against a target instance.</p>
+
+        <div class="config-section">
+          <h3><span class="section-icon">&#x1F50D;</span> Table Selection</h3>
+          <div class="config-row">
+            <div class="config-col" style="flex:2">
+              <label class="config-label">Table</label>
+              <div class="autocomplete-wrap">
+                <input type="text" class="config-input" id="liveTableSearch" placeholder="Search tables (e.g. sys_user_group)" oninput="onTableSearchInput()" autocomplete="off" />
+                <div class="autocomplete-dropdown" id="liveTableDropdown"></div>
+              </div>
+            </div>
+            <div class="config-col" style="flex:1">
+              <label class="config-label">Selected</label>
+              <input type="text" class="config-input" id="liveTableSelected" readonly="readonly" placeholder="None" style="background:var(--clr-bg)" />
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="config-col">
+              <label class="config-label">Query Filter (encoded query)</label>
+              <input type="text" class="config-input" id="liveQuery" placeholder="e.g. active=true^sys_scope=global" oninput="updateLiveCompareButton()" />
+            </div>
+          </div>
+          <div class="config-row">
+            <div class="config-col">
+              <label class="config-label">Business Key</label>
+              <select class="config-input" id="liveBusinessKey" onchange="updateLiveCompareButton()">
+                <option value="">-- select table first --</option>
+              </select>
+            </div>
+            <div class="config-col" style="flex:0 0 140px">
+              <label class="config-label">Max Records</label>
+              <input type="number" class="config-input" id="liveMaxRecords" value="500" min="1" max="5000" />
+            </div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3><span class="section-icon">&#x1F517;</span> Relationships</h3>
+          <div style="margin-bottom:12px">
+            <button class="btn btn-outline" id="discoverBtn" disabled="disabled" onclick="discoverRelationships()">Discover Relationships</button>
+          </div>
+          <div id="relCheckboxArea">
+            <div class="rel-placeholder">Select a table first, then click Discover to find relationships.</div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <h3><span class="section-icon">&#x1F310;</span> Target Instance</h3>
+          <div class="credential-section">
+            <div class="config-row">
+              <div class="config-col">
+                <label class="config-label">Instance URL</label>
+                <input type="text" class="config-input" id="liveTargetUrl" placeholder="https://target-instance.service-now.com" oninput="updateLiveCompareButton()" />
+              </div>
+            </div>
+            <div class="config-row">
+              <div class="config-col">
+                <label class="config-label">Username</label>
+                <input type="text" class="config-input" id="liveTargetUser" placeholder="admin" oninput="updateLiveCompareButton()" autocomplete="off" />
+              </div>
+              <div class="config-col">
+                <label class="config-label">Password</label>
+                <input type="password" class="config-input" id="liveTargetPass" placeholder="password" oninput="updateLiveCompareButton()" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="detailContent" style="display:none">
+      <div class="detail-header" id="detailHeader"></div>
+      <div class="tabs" id="detailTabs"></div>
+      <div class="tab-content" id="tabContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+<![CDATA[
+/* ============================================================
+   Instance Diff Viewer — JavaScript
+   ============================================================ */
+
+// ---- State ----
+var sourceData = null;
+var targetData = null;
+var diffResult = null;
+var selectedRecordKey = null;
+
+// ---- File Loading ----
+function handleFileLoad(input, which) {
+  var file = input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (!data.export_meta || !data.data || !data.data.base_records) {
+        alert('Invalid JSON format: missing export_meta or data.base_records');
+        return;
+      }
+      if (which === 'source') {
+        sourceData = data;
+        document.getElementById('sourceLbl').textContent = data.export_meta.instance_name || 'Source';
+        document.getElementById('sourceLbl').classList.add('loaded');
+      } else {
+        targetData = data;
+        document.getElementById('targetLbl').textContent = data.export_meta.instance_name || 'Target';
+        document.getElementById('targetLbl').classList.add('loaded');
+      }
+      document.getElementById('compareBtn').disabled = !(sourceData && targetData);
+    } catch (err) {
+      alert('Failed to parse JSON: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---- Drag & Drop ----
+var dragCounter = 0;
+document.addEventListener('dragenter', function(e) {
+  e.preventDefault();
+  dragCounter++;
+  document.getElementById('dropOverlay').classList.add('visible');
+});
+document.addEventListener('dragleave', function(e) {
+  e.preventDefault();
+  dragCounter--;
+  if (dragCounter <= 0) {
+    dragCounter = 0;
+    document.getElementById('dropOverlay').classList.remove('visible');
+  }
+});
+document.addEventListener('dragover', function(e) { e.preventDefault(); });
+document.addEventListener('drop', function(e) {
+  e.preventDefault();
+  dragCounter = 0;
+  document.getElementById('dropOverlay').classList.remove('visible');
+  var files = Array.from(e.dataTransfer.files).filter(function(f) {
+    return f.name.endsWith('.json');
+  });
+  if (files.length === 0) return;
+  // If we have two files, assign source & target by name heuristic
+  if (files.length >= 2) {
+    loadDroppedFile(files[0], guessRole(files[0].name, files[1].name));
+    loadDroppedFile(files[1], guessRole(files[1].name, files[0].name));
+  } else {
+    // Single file — assign to whichever slot is empty
+    var role = !sourceData ? 'source' : 'target';
+    loadDroppedFile(files[0], role);
+  }
+});
+
+function guessRole(name, otherName) {
+  var n = name.toLowerCase();
+  if (n.indexOf('source') !== -1 || n.indexOf('src') !== -1 || n.indexOf('dev') !== -1) return 'source';
+  if (n.indexOf('target') !== -1 || n.indexOf('tgt') !== -1 || n.indexOf('prod') !== -1) return 'target';
+  // If other is clearly source, this is target
+  var o = otherName.toLowerCase();
+  if (o.indexOf('source') !== -1 || o.indexOf('src') !== -1 || o.indexOf('dev') !== -1) return 'target';
+  return 'source';
+}
+
+function loadDroppedFile(file, role) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      var data = JSON.parse(e.target.result);
+      if (!data.export_meta || !data.data || !data.data.base_records) {
+        alert('Invalid JSON: ' + file.name);
+        return;
+      }
+      if (role === 'source') {
+        sourceData = data;
+        document.getElementById('sourceLbl').textContent = data.export_meta.instance_name || 'Source';
+        document.getElementById('sourceLbl').classList.add('loaded');
+      } else {
+        targetData = data;
+        document.getElementById('targetLbl').textContent = data.export_meta.instance_name || 'Target';
+        document.getElementById('targetLbl').classList.add('loaded');
+      }
+      document.getElementById('compareBtn').disabled = !(sourceData && targetData);
+    } catch (err) {
+      alert('Failed to parse ' + file.name + ': ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---- Settings ----
+function openSettings() { document.getElementById('settingsOverlay').classList.add('visible'); }
+function closeSettings() {
+  document.getElementById('settingsOverlay').classList.remove('visible');
+  if (diffResult) runComparison(); // re-run with new settings
+}
+
+function getSettings() {
+  return {
+    caseInsensitive:  document.getElementById('settCaseInsensitive').checked,
+    ignoreSysFields:  document.getElementById('settIgnoreSysFields').checked,
+    compareDisplay:   document.getElementById('settCompareDisplay').checked,
+    showMatching:     document.getElementById('settShowMatching').checked
+  };
+}
+
+// ---- Diff Engine ----
+function runComparison() {
+  if (!sourceData || !targetData) return;
+
+  // Validate same base table
+  if (sourceData.export_meta.base_table !== targetData.export_meta.base_table) {
+    alert('Cannot compare: source table is "' + sourceData.export_meta.base_table +
+          '" but target table is "' + targetData.export_meta.base_table + '"');
+    return;
+  }
+
+  var settings = getSettings();
+  diffResult = computeDiff(sourceData, targetData, settings);
+  renderSummary();
+  renderNav();
+  document.getElementById('navPanel').style.display = '';
+  document.getElementById('exportBtn').style.display = '';
+  document.getElementById('welcomeState').style.display = 'none';
+  document.getElementById('detailContent').style.display = 'none';
+  selectedRecordKey = null;
+
+  // Auto-select first record
+  var firstKey = diffResult.orderedKeys[0];
+  if (firstKey) selectRecord(firstKey);
+}
+
+function computeDiff(src, tgt, settings) {
+  var srcMap = buildRecordMap(src.data.base_records);
+  var tgtMap = buildRecordMap(tgt.data.base_records);
+
+  // Track duplicate keys
+  var warnings = [];
+  if (srcMap._duplicates && srcMap._duplicates.length) {
+    warnings.push('Source has duplicate keys: ' + srcMap._duplicates.join(', '));
+  }
+  if (tgtMap._duplicates && tgtMap._duplicates.length) {
+    warnings.push('Target has duplicate keys: ' + tgtMap._duplicates.join(', '));
+  }
+  delete srcMap._duplicates;
+  delete tgtMap._duplicates;
+
+  var allKeys = mergeKeys(Object.keys(srcMap), Object.keys(tgtMap));
+  var records = {};
+  var counts = { total: 0, match: 0, diff: 0, sourceOnly: 0, targetOnly: 0 };
+
+  for (var i = 0; i < allKeys.length; i++) {
+    var key = allKeys[i];
+    var srcRec = srcMap[key] || null;
+    var tgtRec = tgtMap[key] || null;
+    var result;
+
+    if (srcRec && tgtRec) {
+      result = compareRecord(srcRec, tgtRec, settings, src.schema, tgt.schema);
+    } else if (srcRec) {
+      result = { status: 'source-only', sourceRecord: srcRec, targetRecord: null, fields: [], outgoing: [], incoming: [], junctions: [] };
+    } else {
+      result = { status: 'target-only', sourceRecord: null, targetRecord: tgtRec, fields: [], outgoing: [], incoming: [], junctions: [] };
+    }
+
+    result.key = key;
+    records[key] = result;
+    counts.total++;
+    if (result.status === 'match') counts.match++;
+    else if (result.status === 'diff') counts.diff++;
+    else if (result.status === 'source-only') counts.sourceOnly++;
+    else if (result.status === 'target-only') counts.targetOnly++;
+  }
+
+  return {
+    records: records,
+    orderedKeys: allKeys,
+    counts: counts,
+    warnings: warnings,
+    sourceInstance: src.export_meta.instance_name || 'Source',
+    targetInstance: tgt.export_meta.instance_name || 'Target',
+    sourceSchema: src.schema,
+    targetSchema: tgt.schema
+  };
+}
+
+function buildRecordMap(records) {
+  var map = {};
+  var duplicates = [];
+  for (var i = 0; i < records.length; i++) {
+    var key = records[i].business_key;
+    if (!key) key = '__unmatched_' + i;
+    if (map[key]) {
+      duplicates.push(key);
+      continue; // first match wins
+    }
+    map[key] = records[i];
+  }
+  map._duplicates = duplicates;
+  return map;
+}
+
+function mergeKeys(a, b) {
+  var seen = {};
+  var result = [];
+  for (var i = 0; i < a.length; i++) { if (!seen[a[i]]) { seen[a[i]] = true; result.push(a[i]); } }
+  for (var j = 0; j < b.length; j++) { if (!seen[b[j]]) { seen[b[j]] = true; result.push(b[j]); } }
+  result.sort();
+  return result;
+}
+
+function compareRecord(srcRec, tgtRec, settings, srcSchema, tgtSchema) {
+  var fields = compareFields(srcRec.fields || {}, tgtRec.fields || {}, settings, srcSchema);
+  var outgoing = compareOutgoing(srcRec.outgoing || {}, tgtRec.outgoing || {}, settings);
+  var incoming = compareIncoming(srcRec.incoming || {}, tgtRec.incoming || {}, settings);
+  var junctions = compareJunctions(srcRec.junctions || {}, tgtRec.junctions || {}, settings);
+
+  var hasDiff = fields.some(function(f) { return f.status !== 'match'; })
+    || outgoing.some(function(o) { return o.status !== 'match'; })
+    || incoming.some(function(i) { return i.status !== 'match'; })
+    || junctions.some(function(j) { return j.status !== 'match'; });
+
+  return {
+    status: hasDiff ? 'diff' : 'match',
+    sourceRecord: srcRec,
+    targetRecord: tgtRec,
+    fields: fields,
+    outgoing: outgoing,
+    incoming: incoming,
+    junctions: junctions
+  };
+}
+
+function compareFields(srcFields, tgtFields, settings, schema) {
+  var allFieldNames = mergeKeys(Object.keys(srcFields), Object.keys(tgtFields));
+  var results = [];
+
+  for (var i = 0; i < allFieldNames.length; i++) {
+    var fn = allFieldNames[i];
+    if (settings.ignoreSysFields && fn.indexOf('sys_') === 0) continue;
+
+    var srcF = srcFields[fn];
+    var tgtF = tgtFields[fn];
+
+    if (!srcF && !tgtF) continue;
+
+    var srcVal, tgtVal;
+    var isRef = schema && schema.fields && schema.fields[fn] &&
+                schema.fields[fn].type === 'reference';
+
+    if (settings.compareDisplay || isRef) {
+      srcVal = srcF ? (srcF.display_value || srcF.value || '') : '';
+      tgtVal = tgtF ? (tgtF.display_value || tgtF.value || '') : '';
+    } else {
+      srcVal = srcF ? (srcF.value || '') : '';
+      tgtVal = tgtF ? (tgtF.value || '') : '';
+    }
+
+    var status;
+    if (!srcF) {
+      status = 'target-only';
+    } else if (!tgtF) {
+      status = 'source-only';
+    } else {
+      var sv = srcVal;
+      var tv = tgtVal;
+      if (settings.caseInsensitive) {
+        sv = sv.toLowerCase();
+        tv = tv.toLowerCase();
+      }
+      status = (sv === tv) ? 'match' : 'diff';
+    }
+
+    results.push({
+      field: fn,
+      sourceValue: srcF ? (srcF.display_value || srcF.value || '') : null,
+      sourceRawValue: srcF ? (srcF.value || '') : null,
+      targetValue: tgtF ? (tgtF.display_value || tgtF.value || '') : null,
+      targetRawValue: tgtF ? (tgtF.value || '') : null,
+      status: status
+    });
+  }
+
+  return results;
+}
+
+function compareOutgoing(srcOut, tgtOut, settings) {
+  var allRefs = mergeKeys(Object.keys(srcOut), Object.keys(tgtOut));
+  var results = [];
+
+  for (var i = 0; i < allRefs.length; i++) {
+    var ref = allRefs[i];
+    var srcR = srcOut[ref];
+    var tgtR = tgtOut[ref];
+
+    var srcDisplay = srcR ? srcR.display_value || '' : '';
+    var tgtDisplay = tgtR ? tgtR.display_value || '' : '';
+    var srcBk = srcR ? srcR.business_key || '' : '';
+    var tgtBk = tgtR ? tgtR.business_key || '' : '';
+
+    var status;
+    if (!srcR) {
+      status = 'target-only';
+    } else if (!tgtR) {
+      status = 'source-only';
+    } else {
+      // Compare by business key first, then display_value
+      var sv = settings.caseInsensitive ? srcBk.toLowerCase() : srcBk;
+      var tv = settings.caseInsensitive ? tgtBk.toLowerCase() : tgtBk;
+      if (sv === '' && tv === '') {
+        sv = settings.caseInsensitive ? srcDisplay.toLowerCase() : srcDisplay;
+        tv = settings.caseInsensitive ? tgtDisplay.toLowerCase() : tgtDisplay;
+      }
+      status = (sv === tv) ? 'match' : 'diff';
+    }
+
+    // Compare related record fields when both sides exist and have fields
+    var fieldDiffs = [];
+    if (srcR && tgtR && (srcR.fields || tgtR.fields)) {
+      fieldDiffs = compareFields(srcR.fields || {}, tgtR.fields || {}, settings, null);
+      if (status === 'match' && fieldDiffs.some(function(f) { return f.status !== 'match'; })) {
+        status = 'diff';
+      }
+    }
+
+    // Compare nested relations on referenced records
+    var nestedOutgoing = [], nestedIncoming = [], nestedJunctions = [];
+    if (srcR && tgtR) {
+      if (srcR.outgoing || tgtR.outgoing) nestedOutgoing = compareOutgoing(srcR.outgoing || {}, tgtR.outgoing || {}, settings);
+      if (srcR.incoming || tgtR.incoming) nestedIncoming = compareIncoming(srcR.incoming || {}, tgtR.incoming || {}, settings);
+      if (srcR.junctions || tgtR.junctions) nestedJunctions = compareJunctions(srcR.junctions || {}, tgtR.junctions || {}, settings);
+      if (status === 'match' && (
+        nestedOutgoing.some(function(o) { return o.status !== 'match'; }) ||
+        nestedIncoming.some(function(i) { return i.status !== 'match'; }) ||
+        nestedJunctions.some(function(j) { return j.status !== 'match'; }))) {
+        status = 'diff';
+      }
+    }
+
+    results.push({
+      field: ref,
+      sourceDisplay: srcDisplay,
+      sourceKey: srcBk,
+      targetDisplay: tgtDisplay,
+      targetKey: tgtBk,
+      sourceTable: srcR ? srcR.table || '' : '',
+      targetTable: tgtR ? tgtR.table || '' : '',
+      status: status,
+      fieldDiffs: fieldDiffs,
+      nestedOutgoing: nestedOutgoing,
+      nestedIncoming: nestedIncoming,
+      nestedJunctions: nestedJunctions
+    });
+  }
+  return results;
+}
+
+function compareIncoming(srcInc, tgtInc, settings) {
+  var allRelations = mergeKeys(Object.keys(srcInc), Object.keys(tgtInc));
+  var results = [];
+
+  for (var i = 0; i < allRelations.length; i++) {
+    var rel = allRelations[i];
+    var srcArr = srcInc[rel] || [];
+    var tgtArr = tgtInc[rel] || [];
+
+    var srcSet = {};
+    var tgtSet = {};
+    srcArr.forEach(function(r) { srcSet[r.business_key || r.display_value] = r; });
+    tgtArr.forEach(function(r) { tgtSet[r.business_key || r.display_value] = r; });
+
+    var allIncKeys = mergeKeys(Object.keys(srcSet), Object.keys(tgtSet));
+    var members = [];
+    var hasAnyDiff = false;
+
+    for (var j = 0; j < allIncKeys.length; j++) {
+      var k = allIncKeys[j];
+      var inSrc = !!srcSet[k];
+      var inTgt = !!tgtSet[k];
+      var st = (inSrc && inTgt) ? 'match' : (inSrc ? 'source-only' : 'target-only');
+
+      // Compare related record fields when both sides exist and have fields
+      var fieldDiffs = [];
+      if (inSrc && inTgt && (srcSet[k].fields || tgtSet[k].fields)) {
+        fieldDiffs = compareFields(srcSet[k].fields || {}, tgtSet[k].fields || {}, settings || {}, null);
+        if (st === 'match' && fieldDiffs.some(function(f) { return f.status !== 'match'; })) {
+          st = 'diff';
+        }
+      }
+
+      // Compare nested relations on matched incoming records
+      var nestedOutgoing = [], nestedIncoming = [], nestedJunctions = [];
+      if (inSrc && inTgt) {
+        if (srcSet[k].outgoing || tgtSet[k].outgoing) nestedOutgoing = compareOutgoing(srcSet[k].outgoing || {}, tgtSet[k].outgoing || {}, settings);
+        if (srcSet[k].incoming || tgtSet[k].incoming) nestedIncoming = compareIncoming(srcSet[k].incoming || {}, tgtSet[k].incoming || {}, settings);
+        if (srcSet[k].junctions || tgtSet[k].junctions) nestedJunctions = compareJunctions(srcSet[k].junctions || {}, tgtSet[k].junctions || {}, settings);
+        if (st === 'match' && (
+          nestedOutgoing.some(function(o) { return o.status !== 'match'; }) ||
+          nestedIncoming.some(function(i) { return i.status !== 'match'; }) ||
+          nestedJunctions.some(function(j) { return j.status !== 'match'; }))) {
+          st = 'diff';
+        }
+      }
+
+      if (st !== 'match') hasAnyDiff = true;
+      members.push({ key: k, display: k, status: st, fieldDiffs: fieldDiffs,
+        nestedOutgoing: nestedOutgoing, nestedIncoming: nestedIncoming, nestedJunctions: nestedJunctions });
+    }
+
+    results.push({
+      relation: rel,
+      sourceCount: srcArr.length,
+      targetCount: tgtArr.length,
+      members: members,
+      status: hasAnyDiff ? 'diff' : 'match'
+    });
+  }
+  return results;
+}
+
+function compareJunctions(srcJunc, tgtJunc, settings) {
+  var allTables = mergeKeys(Object.keys(srcJunc), Object.keys(tgtJunc));
+  var results = [];
+
+  for (var i = 0; i < allTables.length; i++) {
+    var table = allTables[i];
+    var srcArr = srcJunc[table] || [];
+    var tgtArr = tgtJunc[table] || [];
+
+    var srcSet = {};
+    var tgtSet = {};
+    srcArr.forEach(function(j) {
+      var key = j.related_record ? (j.related_record.business_key || j.related_record.display_value) : '';
+      srcSet[key] = j;
+    });
+    tgtArr.forEach(function(j) {
+      var key = j.related_record ? (j.related_record.business_key || j.related_record.display_value) : '';
+      tgtSet[key] = j;
+    });
+
+    var allMemberKeys = mergeKeys(Object.keys(srcSet), Object.keys(tgtSet));
+    var members = [];
+    var hasAnyDiff = false;
+
+    for (var j = 0; j < allMemberKeys.length; j++) {
+      var k = allMemberKeys[j];
+      var inSrc = !!srcSet[k];
+      var inTgt = !!tgtSet[k];
+      var st = (inSrc && inTgt) ? 'match' : (inSrc ? 'source-only' : 'target-only');
+
+      var srcRel = inSrc ? srcSet[k].related_record : null;
+      var tgtRel = inTgt ? tgtSet[k].related_record : null;
+
+      // Compare related record fields when both sides exist and have fields
+      var fieldDiffs = [];
+      if (srcRel && tgtRel && (srcRel.fields || tgtRel.fields)) {
+        fieldDiffs = compareFields(srcRel.fields || {}, tgtRel.fields || {}, settings || {}, null);
+        if (st === 'match' && fieldDiffs.some(function(f) { return f.status !== 'match'; })) {
+          st = 'diff';
+        }
+      }
+
+      // Compare nested relations on matched junction records
+      var nestedOutgoing = [], nestedIncoming = [], nestedJunctions = [];
+      if (srcRel && tgtRel) {
+        if (srcRel.outgoing || tgtRel.outgoing) nestedOutgoing = compareOutgoing(srcRel.outgoing || {}, tgtRel.outgoing || {}, settings);
+        if (srcRel.incoming || tgtRel.incoming) nestedIncoming = compareIncoming(srcRel.incoming || {}, tgtRel.incoming || {}, settings);
+        if (srcRel.junctions || tgtRel.junctions) nestedJunctions = compareJunctions(srcRel.junctions || {}, tgtRel.junctions || {}, settings);
+        if (st === 'match' && (
+          nestedOutgoing.some(function(o) { return o.status !== 'match'; }) ||
+          nestedIncoming.some(function(i) { return i.status !== 'match'; }) ||
+          nestedJunctions.some(function(j) { return j.status !== 'match'; }))) {
+          st = 'diff';
+        }
+      }
+
+      if (st !== 'match') hasAnyDiff = true;
+
+      members.push({
+        key: k,
+        display: (srcRel || tgtRel || {}).display_value || k,
+        status: st,
+        sourceRecord: srcRel,
+        targetRecord: tgtRel,
+        fieldDiffs: fieldDiffs,
+        nestedOutgoing: nestedOutgoing,
+        nestedIncoming: nestedIncoming,
+        nestedJunctions: nestedJunctions
+      });
+    }
+
+    results.push({
+      table: table,
+      sourceCount: srcArr.length,
+      targetCount: tgtArr.length,
+      members: members,
+      status: hasAnyDiff ? 'diff' : 'match'
+    });
+  }
+  return results;
+}
+
+// ---- Rendering ----
+function renderSummary() {
+  var c = diffResult.counts;
+  var bar = document.getElementById('summaryBar');
+  bar.innerHTML = '';
+
+  var stats = [
+    { cls: 'dot-total',  label: 'Total',       count: c.total },
+    { cls: 'dot-match',  label: 'Match',        count: c.match },
+    { cls: 'dot-diff',   label: 'Different',    count: c.diff },
+    { cls: 'dot-source', label: 'Source Only',   count: c.sourceOnly },
+    { cls: 'dot-target', label: 'Target Only',   count: c.targetOnly }
+  ];
+
+  for (var i = 0; i < stats.length; i++) {
+    var span = document.createElement('span');
+    span.className = 'summary-stat';
+    var dot = document.createElement('span');
+    dot.className = 'dot ' + stats[i].cls;
+    span.appendChild(dot);
+    span.appendChild(document.createTextNode(' ' + stats[i].count + ' ' + stats[i].label));
+    bar.appendChild(span);
+  }
+
+  var inst = document.createElement('span');
+  inst.className = 'summary-instances';
+  inst.textContent = diffResult.sourceInstance + '  vs  ' + diffResult.targetInstance;
+  bar.appendChild(inst);
+
+  // Show warnings
+  if (diffResult.warnings.length) {
+    diffResult.warnings.forEach(function(w) {
+      var warn = document.createElement('span');
+      warn.style.cssText = 'color:#e65100;font-size:12px;';
+      warn.textContent = w;
+      bar.appendChild(warn);
+    });
+  }
+}
+
+function renderNav() {
+  var tree = document.getElementById('navTree');
+  tree.innerHTML = '';
+  var keys = diffResult.orderedKeys;
+
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var rec = diffResult.records[key];
+
+    var div = document.createElement('div');
+    div.className = 'nav-item';
+    div.setAttribute('data-key', key);
+    div.setAttribute('data-status', statusClass(rec.status));
+
+    var icon = document.createElement('div');
+    icon.className = 'nav-icon ' + statusClass(rec.status);
+    div.appendChild(icon);
+
+    var label = document.createElement('span');
+    label.className = 'nav-label';
+    label.textContent = key;
+    div.appendChild(label);
+
+    div.addEventListener('click', (function(k) {
+      return function() { selectRecord(k); };
+    })(key));
+
+    tree.appendChild(div);
+  }
+}
+
+function filterNav() {
+  var query = document.getElementById('navSearch').value.toLowerCase();
+  var chips = document.querySelectorAll('.filter-chip');
+  var activeFilters = {};
+  chips.forEach(function(c) {
+    activeFilters[c.getAttribute('data-filter')] = c.classList.contains('active');
+  });
+
+  var items = document.querySelectorAll('.nav-item');
+  items.forEach(function(item) {
+    var key = item.getAttribute('data-key').toLowerCase();
+    var status = item.getAttribute('data-status');
+
+    var matchesText = !query || key.indexOf(query) !== -1;
+    var statusMap = { 'match': 'match', 'diff': 'diff', 'source-only': 'source', 'target-only': 'target' };
+    var matchesFilter = activeFilters[statusMap[status]];
+
+    item.style.display = (matchesText && matchesFilter) ? '' : 'none';
+  });
+}
+
+function toggleChip(el) {
+  el.classList.toggle('active');
+  filterNav();
+}
+
+function selectRecord(key) {
+  selectedRecordKey = key;
+  // Update nav selection
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    item.classList.toggle('selected', item.getAttribute('data-key') === key);
+  });
+
+  var rec = diffResult.records[key];
+  document.getElementById('welcomeState').style.display = 'none';
+  document.getElementById('detailContent').style.display = '';
+
+  renderDetailHeader(rec);
+  renderTabs(rec);
+}
+
+function renderDetailHeader(rec) {
+  var header = document.getElementById('detailHeader');
+  header.innerHTML = '';
+  header.appendChild(document.createTextNode(rec.key));
+  var badge = document.createElement('span');
+  badge.className = 'detail-status-badge badge-' + statusClass(rec.status);
+  badge.textContent = statusLabel(rec.status);
+  header.appendChild(badge);
+}
+
+function renderTabs(rec) {
+  var tabBar = document.getElementById('detailTabs');
+  var content = document.getElementById('tabContent');
+  tabBar.innerHTML = '';
+  content.innerHTML = '';
+
+  var settings = getSettings();
+
+  var tabs = [
+    { id: 'fields', label: 'Fields', count: countNonMatch(rec.fields) },
+    { id: 'outgoing', label: 'Outgoing', count: countNonMatch(rec.outgoing) },
+    { id: 'incoming', label: 'Incoming', count: countIncomingDiffs(rec.incoming) },
+    { id: 'junctions', label: 'Junctions', count: countJunctionDiffs(rec.junctions) }
+  ];
+
+  tabs.forEach(function(t, idx) {
+    var tab = document.createElement('div');
+    tab.className = 'tab' + (idx === 0 ? ' active' : '');
+    tab.setAttribute('data-tab', t.id);
+    tab.innerHTML = t.label;
+    if (t.count > 0) {
+      tab.innerHTML += '<span class="tab-count">' + t.count + '</span>';
+    }
+    tab.addEventListener('click', function() {
+      tabBar.querySelectorAll('.tab').forEach(function(tb) { tb.classList.remove('active'); });
+      tab.classList.add('active');
+      content.querySelectorAll('.tab-pane').forEach(function(p) { p.classList.remove('active'); });
+      document.getElementById('pane-' + t.id).classList.add('active');
+    });
+    tabBar.appendChild(tab);
+
+    var pane = document.createElement('div');
+    pane.className = 'tab-pane' + (idx === 0 ? ' active' : '');
+    pane.id = 'pane-' + t.id;
+    content.appendChild(pane);
+  });
+
+  // Render pane contents
+  renderFieldsPane(document.getElementById('pane-fields'), rec, settings);
+  renderOutgoingPane(document.getElementById('pane-outgoing'), rec, settings);
+  renderIncomingPane(document.getElementById('pane-incoming'), rec);
+  renderJunctionsPane(document.getElementById('pane-junctions'), rec);
+}
+
+function renderFieldsPane(pane, rec, settings) {
+  if (rec.status === 'source-only' || rec.status === 'target-only') {
+    renderSingleSideFields(pane, rec);
+    return;
+  }
+
+  var rows = rec.fields;
+  if (!settings.showMatching) {
+    rows = rows.filter(function(f) { return f.status !== 'match'; });
+  }
+
+  if (rows.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><div class="icon">&#x2713;</div><p>All fields match</p></div>';
+    return;
+  }
+
+  var table = createDiffTable(['Field', 'Source', 'Target', 'Status']);
+  rows.forEach(function(f) {
+    var tr = document.createElement('tr');
+    tr.className = 'row-' + statusClass(f.status);
+    addCell(tr, f.field);
+    addCell(tr, f.sourceValue, f.sourceValue === null);
+    addCell(tr, f.targetValue, f.targetValue === null);
+    addStatusCell(tr, f.status);
+    table.querySelector('tbody').appendChild(tr);
+  });
+  pane.appendChild(table);
+}
+
+function renderSingleSideFields(pane, rec) {
+  var record = rec.sourceRecord || rec.targetRecord;
+  var label = rec.sourceRecord ? 'Source' : 'Target';
+  var fields = record.fields || {};
+  var names = Object.keys(fields);
+
+  if (names.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No fields exported</p></div>';
+    return;
+  }
+
+  var table = createDiffTable(['Field', label + ' Value']);
+  names.forEach(function(fn) {
+    var tr = document.createElement('tr');
+    tr.className = rec.sourceRecord ? 'row-source' : 'row-target';
+    addCell(tr, fn);
+    addCell(tr, fields[fn].display_value || fields[fn].value || '');
+    table.querySelector('tbody').appendChild(tr);
+  });
+  pane.appendChild(table);
+}
+
+function renderOutgoingPane(pane, rec, settings) {
+  if (rec.status === 'source-only' || rec.status === 'target-only') {
+    renderSingleSideOutgoing(pane, rec);
+    return;
+  }
+
+  var rows = rec.outgoing;
+  if (!settings.showMatching) {
+    rows = rows.filter(function(o) { return o.status !== 'match'; });
+  }
+
+  if (rows.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><div class="icon">&#x2713;</div><p>All outgoing references match</p></div>';
+    return;
+  }
+
+  var table = createDiffTable(['Reference', 'Source', 'Target', 'Status']);
+  var tbody = table.querySelector('tbody');
+  rows.forEach(function(o) {
+    var tr = document.createElement('tr');
+    tr.className = 'row-' + statusClass(o.status);
+    var expandable = hasExpandableContent(o);
+    if (expandable) tr.classList.add('expandable-row');
+
+    var firstTd = document.createElement('td');
+    if (expandable) {
+      var chevron = document.createElement('span');
+      chevron.className = 'expand-chevron';
+      chevron.textContent = '\u25B6';
+      firstTd.appendChild(chevron);
+      var nameSpan = document.createElement('span');
+      nameSpan.textContent = o.field;
+      firstTd.appendChild(nameSpan);
+      var badge = document.createElement('span');
+      badge.className = 'field-diff-count';
+      badge.textContent = countExpandableDiffs(o);
+      firstTd.appendChild(badge);
+    } else {
+      firstTd.textContent = o.field;
+    }
+    tr.appendChild(firstTd);
+    addCell(tr, o.sourceDisplay || '', !o.sourceDisplay);
+    addCell(tr, o.targetDisplay || '', !o.targetDisplay);
+    addStatusCell(tr, o.status);
+    tbody.appendChild(tr);
+
+    if (expandable) {
+      var expandRow = createFieldDiffsRow(o.fieldDiffs, 4, o);
+      tbody.appendChild(expandRow);
+      tr.addEventListener('click', function() { toggleExpandRow(tr, expandRow); });
+    }
+  });
+  pane.appendChild(table);
+}
+
+function renderSingleSideOutgoing(pane, rec) {
+  var record = rec.sourceRecord || rec.targetRecord;
+  var label = rec.sourceRecord ? 'Source' : 'Target';
+  var out = record.outgoing || {};
+  var keys = Object.keys(out);
+
+  if (keys.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No outgoing references</p></div>';
+    return;
+  }
+
+  var table = createDiffTable(['Reference', label + ' Value', 'Table']);
+  keys.forEach(function(k) {
+    var tr = document.createElement('tr');
+    tr.className = rec.sourceRecord ? 'row-source' : 'row-target';
+    addCell(tr, k);
+    addCell(tr, out[k].display_value || '');
+    addCell(tr, out[k].table || '');
+    table.querySelector('tbody').appendChild(tr);
+  });
+  pane.appendChild(table);
+}
+
+function renderIncomingPane(pane, rec) {
+  if (rec.status === 'source-only' || rec.status === 'target-only') {
+    renderSingleSideIncoming(pane, rec);
+    return;
+  }
+
+  var groups = rec.incoming;
+  if (groups.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No incoming references exported</p></div>';
+    return;
+  }
+
+  groups.forEach(function(g) {
+    var h = document.createElement('h4');
+    h.style.cssText = 'margin: 16px 0 8px; font-size: 14px;';
+    h.textContent = g.relation + ' (source: ' + g.sourceCount + ', target: ' + g.targetCount + ')';
+    if (pane.children.length > 0) pane.appendChild(document.createElement('hr'));
+    pane.appendChild(h);
+
+    if (g.members.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'cell-empty';
+      p.textContent = 'No records';
+      pane.appendChild(p);
+      return;
+    }
+
+    var table = createDiffTable(['Record', 'In Source', 'In Target', 'Status']);
+    var tbody = table.querySelector('tbody');
+    g.members.forEach(function(m) {
+      var tr = document.createElement('tr');
+      tr.className = 'row-' + statusClass(m.status);
+      var expandable = hasExpandableContent(m);
+      if (expandable) tr.classList.add('expandable-row');
+
+      var firstTd = document.createElement('td');
+      if (expandable) {
+        var chevron = document.createElement('span');
+        chevron.className = 'expand-chevron';
+        chevron.textContent = '\u25B6';
+        firstTd.appendChild(chevron);
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = m.display;
+        firstTd.appendChild(nameSpan);
+        var badge = document.createElement('span');
+        badge.className = 'field-diff-count';
+        badge.textContent = countExpandableDiffs(m);
+        firstTd.appendChild(badge);
+      } else {
+        firstTd.textContent = m.display;
+      }
+      tr.appendChild(firstTd);
+      addCell(tr, m.status === 'target-only' ? '' : 'Yes', m.status === 'target-only');
+      addCell(tr, m.status === 'source-only' ? '' : 'Yes', m.status === 'source-only');
+      addStatusCell(tr, m.status);
+      tbody.appendChild(tr);
+
+      if (expandable) {
+        var expandRow = createFieldDiffsRow(m.fieldDiffs, 4, m);
+        tbody.appendChild(expandRow);
+        tr.addEventListener('click', function() { toggleExpandRow(tr, expandRow); });
+      }
+    });
+    pane.appendChild(table);
+  });
+}
+
+function renderSingleSideIncoming(pane, rec) {
+  var record = rec.sourceRecord || rec.targetRecord;
+  var label = rec.sourceRecord ? 'Source' : 'Target';
+  var incoming = record.incoming || {};
+  var keys = Object.keys(incoming);
+
+  if (keys.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No incoming references</p></div>';
+    return;
+  }
+
+  keys.forEach(function(rel) {
+    var arr = incoming[rel];
+    var h = document.createElement('h4');
+    h.style.cssText = 'margin: 16px 0 8px; font-size: 14px;';
+    h.textContent = rel + ' (' + arr.length + ' records)';
+    if (pane.children.length > 0) pane.appendChild(document.createElement('hr'));
+    pane.appendChild(h);
+
+    if (arr.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'cell-empty';
+      p.textContent = 'No records';
+      pane.appendChild(p);
+      return;
+    }
+
+    var table = createDiffTable(['Record', label]);
+    arr.forEach(function(r) {
+      var tr = document.createElement('tr');
+      tr.className = rec.sourceRecord ? 'row-source' : 'row-target';
+      addCell(tr, r.display_value || r.business_key || '');
+      addCell(tr, 'Present');
+      table.querySelector('tbody').appendChild(tr);
+    });
+    pane.appendChild(table);
+  });
+}
+
+function renderJunctionsPane(pane, rec) {
+  if (rec.status === 'source-only' || rec.status === 'target-only') {
+    renderSingleSideJunctions(pane, rec);
+    return;
+  }
+
+  var groups = rec.junctions;
+  if (groups.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No junction relationships exported</p></div>';
+    return;
+  }
+
+  groups.forEach(function(g) {
+    var h = document.createElement('h4');
+    h.style.cssText = 'margin: 16px 0 8px; font-size: 14px;';
+    h.textContent = g.table + ' (source: ' + g.sourceCount + ', target: ' + g.targetCount + ')';
+    if (pane.children.length > 0) pane.appendChild(document.createElement('hr'));
+    pane.appendChild(h);
+
+    if (g.members.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'cell-empty';
+      p.textContent = 'No members';
+      pane.appendChild(p);
+      return;
+    }
+
+    var table = createDiffTable(['Member', 'In Source', 'In Target', 'Status']);
+    var tbody = table.querySelector('tbody');
+    g.members.forEach(function(m) {
+      var tr = document.createElement('tr');
+      tr.className = 'row-' + statusClass(m.status);
+      var expandable = hasExpandableContent(m);
+      if (expandable) tr.classList.add('expandable-row');
+
+      var firstTd = document.createElement('td');
+      if (expandable) {
+        var chevron = document.createElement('span');
+        chevron.className = 'expand-chevron';
+        chevron.textContent = '\u25B6';
+        firstTd.appendChild(chevron);
+        var nameSpan = document.createElement('span');
+        nameSpan.textContent = m.display;
+        firstTd.appendChild(nameSpan);
+        var badge = document.createElement('span');
+        badge.className = 'field-diff-count';
+        badge.textContent = countExpandableDiffs(m);
+        firstTd.appendChild(badge);
+      } else {
+        firstTd.textContent = m.display;
+      }
+      tr.appendChild(firstTd);
+      addCell(tr, m.status === 'target-only' ? '' : 'Yes', m.status === 'target-only');
+      addCell(tr, m.status === 'source-only' ? '' : 'Yes', m.status === 'source-only');
+      addStatusCell(tr, m.status);
+      tbody.appendChild(tr);
+
+      if (expandable) {
+        var expandRow = createFieldDiffsRow(m.fieldDiffs, 4, m);
+        tbody.appendChild(expandRow);
+        tr.addEventListener('click', function() { toggleExpandRow(tr, expandRow); });
+      }
+    });
+    pane.appendChild(table);
+  });
+}
+
+function renderSingleSideJunctions(pane, rec) {
+  var record = rec.sourceRecord || rec.targetRecord;
+  var label = rec.sourceRecord ? 'Source' : 'Target';
+  var junctions = record.junctions || {};
+  var tables = Object.keys(junctions);
+
+  if (tables.length === 0) {
+    pane.innerHTML = '<div class="empty-state"><p>No junction relationships</p></div>';
+    return;
+  }
+
+  tables.forEach(function(tbl) {
+    var arr = junctions[tbl];
+    var h = document.createElement('h4');
+    h.style.cssText = 'margin: 16px 0 8px; font-size: 14px;';
+    h.textContent = tbl + ' (' + arr.length + ' members)';
+    if (pane.children.length > 0) pane.appendChild(document.createElement('hr'));
+    pane.appendChild(h);
+
+    if (arr.length === 0) {
+      var p = document.createElement('p');
+      p.className = 'cell-empty';
+      p.textContent = 'No members';
+      pane.appendChild(p);
+      return;
+    }
+
+    var table = createDiffTable(['Member', label]);
+    arr.forEach(function(j) {
+      var tr = document.createElement('tr');
+      tr.className = rec.sourceRecord ? 'row-source' : 'row-target';
+      addCell(tr, j.related_record ? (j.related_record.display_value || j.related_record.business_key || '') : '');
+      addCell(tr, 'Present');
+      table.querySelector('tbody').appendChild(tr);
+    });
+    pane.appendChild(table);
+  });
+}
+
+// ---- Expandable row helpers ----
+function hasExpandableContent(item) {
+  var hasFD = item.fieldDiffs && item.fieldDiffs.some(function(f) { return f.status !== 'match'; });
+  var hasNO = item.nestedOutgoing && item.nestedOutgoing.some(function(o) { return o.status !== 'match'; });
+  var hasNI = item.nestedIncoming && item.nestedIncoming.some(function(i) { return i.status !== 'match'; });
+  var hasNJ = item.nestedJunctions && item.nestedJunctions.some(function(j) { return j.status !== 'match'; });
+  return hasFD || hasNO || hasNI || hasNJ;
+}
+
+function countExpandableDiffs(item) {
+  var n = 0;
+  if (item.fieldDiffs) n += item.fieldDiffs.filter(function(f) { return f.status !== 'match'; }).length;
+  (item.nestedOutgoing || []).forEach(function(o) { if (o.status !== 'match') n++; });
+  (item.nestedIncoming || []).forEach(function(g) { g.members.forEach(function(m) { if (m.status !== 'match') n++; }); });
+  (item.nestedJunctions || []).forEach(function(g) { g.members.forEach(function(m) { if (m.status !== 'match') n++; }); });
+  return n;
+}
+
+function createFieldDiffsRow(fieldDiffs, colspan, item) {
+  var tr = document.createElement('tr');
+  tr.className = 'field-diffs-row';
+  tr.style.display = 'none';
+  var td = document.createElement('td');
+  td.colSpan = colspan;
+
+  var container = document.createElement('div');
+  container.className = 'field-diffs-container';
+
+  // Field diffs table
+  var nonMatchDiffs = (fieldDiffs || []).filter(function(f) { return f.status !== 'match'; });
+  if (nonMatchDiffs.length > 0) {
+    var table = createDiffTable(['Field', 'Source', 'Target', 'Status']);
+    var tbody = table.querySelector('tbody');
+    nonMatchDiffs.forEach(function(f) {
+      var row = document.createElement('tr');
+      row.className = 'row-' + statusClass(f.status);
+      addCell(row, f.field);
+      addCell(row, f.sourceValue, f.sourceValue === null);
+      addCell(row, f.targetValue, f.targetValue === null);
+      addStatusCell(row, f.status);
+      tbody.appendChild(row);
+    });
+    container.appendChild(table);
+  }
+
+  // Nested relations
+  if (item) renderNestedRelations(container, item);
+
+  td.appendChild(container);
+  tr.appendChild(td);
+  return tr;
+}
+
+function renderNestedRelations(container, item) {
+  // Nested outgoing
+  var nOut = (item.nestedOutgoing || []).filter(function(o) { return o.status !== 'match'; });
+  if (nOut.length > 0) {
+    var h = document.createElement('div');
+    h.style.cssText = 'margin: 12px 0 6px; font-weight: 600; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px;';
+    h.textContent = 'Nested Outgoing (' + nOut.length + ')';
+    container.appendChild(h);
+
+    var tbl = createDiffTable(['Reference', 'Source', 'Target', 'Status']);
+    var tb = tbl.querySelector('tbody');
+    nOut.forEach(function(o) {
+      var row = document.createElement('tr');
+      row.className = 'row-' + statusClass(o.status);
+      var expandable = hasExpandableContent(o);
+      if (expandable) row.classList.add('expandable-row');
+
+      var first = document.createElement('td');
+      if (expandable) {
+        var chev = document.createElement('span');
+        chev.className = 'expand-chevron';
+        chev.textContent = '\u25B6';
+        first.appendChild(chev);
+      }
+      var sp = document.createElement('span');
+      sp.textContent = o.field;
+      first.appendChild(sp);
+      if (expandable) {
+        var badge = document.createElement('span');
+        badge.className = 'field-diff-count';
+        badge.textContent = countExpandableDiffs(o);
+        first.appendChild(badge);
+      }
+      row.appendChild(first);
+      addCell(row, o.sourceDisplay || '', !o.sourceDisplay);
+      addCell(row, o.targetDisplay || '', !o.targetDisplay);
+      addStatusCell(row, o.status);
+      tb.appendChild(row);
+
+      if (expandable) {
+        var expRow = createFieldDiffsRow(o.fieldDiffs, 4, o);
+        tb.appendChild(expRow);
+        row.addEventListener('click', function() { toggleExpandRow(row, expRow); });
+      }
+    });
+    container.appendChild(tbl);
+  }
+
+  // Nested incoming
+  var nInc = (item.nestedIncoming || []).filter(function(g) { return g.status !== 'match'; });
+  if (nInc.length > 0) {
+    nInc.forEach(function(g) {
+      var h = document.createElement('div');
+      h.style.cssText = 'margin: 12px 0 6px; font-weight: 600; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px;';
+      h.textContent = 'Nested: ' + g.relation + ' (' + g.sourceCount + '/' + g.targetCount + ')';
+      container.appendChild(h);
+
+      var tbl = createDiffTable(['Record', 'In Source', 'In Target', 'Status']);
+      var tb = tbl.querySelector('tbody');
+      g.members.forEach(function(m) {
+        if (m.status === 'match') return;
+        var row = document.createElement('tr');
+        row.className = 'row-' + statusClass(m.status);
+        var expandable = hasExpandableContent(m);
+        if (expandable) row.classList.add('expandable-row');
+
+        var first = document.createElement('td');
+        if (expandable) {
+          var chev = document.createElement('span');
+          chev.className = 'expand-chevron';
+          chev.textContent = '\u25B6';
+          first.appendChild(chev);
+        }
+        var sp = document.createElement('span');
+        sp.textContent = m.display;
+        first.appendChild(sp);
+        if (expandable) {
+          var badge = document.createElement('span');
+          badge.className = 'field-diff-count';
+          badge.textContent = countExpandableDiffs(m);
+          first.appendChild(badge);
+        }
+        row.appendChild(first);
+        addCell(row, m.status === 'target-only' ? '' : 'Yes', m.status === 'target-only');
+        addCell(row, m.status === 'source-only' ? '' : 'Yes', m.status === 'source-only');
+        addStatusCell(row, m.status);
+        tb.appendChild(row);
+
+        if (expandable) {
+          var expRow = createFieldDiffsRow(m.fieldDiffs, 4, m);
+          tb.appendChild(expRow);
+          row.addEventListener('click', function() { toggleExpandRow(row, expRow); });
+        }
+      });
+      container.appendChild(tbl);
+    });
+  }
+
+  // Nested junctions
+  var nJunc = (item.nestedJunctions || []).filter(function(g) { return g.status !== 'match'; });
+  if (nJunc.length > 0) {
+    nJunc.forEach(function(g) {
+      var h = document.createElement('div');
+      h.style.cssText = 'margin: 12px 0 6px; font-weight: 600; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .5px;';
+      h.textContent = 'Nested: ' + g.table + ' (' + g.sourceCount + '/' + g.targetCount + ')';
+      container.appendChild(h);
+
+      var tbl = createDiffTable(['Member', 'In Source', 'In Target', 'Status']);
+      var tb = tbl.querySelector('tbody');
+      g.members.forEach(function(m) {
+        if (m.status === 'match') return;
+        var row = document.createElement('tr');
+        row.className = 'row-' + statusClass(m.status);
+        var expandable = hasExpandableContent(m);
+        if (expandable) row.classList.add('expandable-row');
+
+        var first = document.createElement('td');
+        if (expandable) {
+          var chev = document.createElement('span');
+          chev.className = 'expand-chevron';
+          chev.textContent = '\u25B6';
+          first.appendChild(chev);
+        }
+        var sp = document.createElement('span');
+        sp.textContent = m.display;
+        first.appendChild(sp);
+        if (expandable) {
+          var badge = document.createElement('span');
+          badge.className = 'field-diff-count';
+          badge.textContent = countExpandableDiffs(m);
+          first.appendChild(badge);
+        }
+        row.appendChild(first);
+        addCell(row, m.status === 'target-only' ? '' : 'Yes', m.status === 'target-only');
+        addCell(row, m.status === 'source-only' ? '' : 'Yes', m.status === 'source-only');
+        addStatusCell(row, m.status);
+        tb.appendChild(row);
+
+        if (expandable) {
+          var expRow = createFieldDiffsRow(m.fieldDiffs, 4, m);
+          tb.appendChild(expRow);
+          row.addEventListener('click', function() { toggleExpandRow(row, expRow); });
+        }
+      });
+      container.appendChild(tbl);
+    });
+  }
+}
+
+function toggleExpandRow(triggerRow, expandRow) {
+  var chevron = triggerRow.querySelector('.expand-chevron');
+  var isOpen = expandRow.style.display !== 'none';
+  expandRow.style.display = isOpen ? 'none' : '';
+  if (chevron) chevron.classList.toggle('open', !isOpen);
+}
+
+// ---- Table helpers ----
+function createDiffTable(headers) {
+  var table = document.createElement('table');
+  table.className = 'diff-table';
+  var thead = document.createElement('thead');
+  var tr = document.createElement('tr');
+  headers.forEach(function(h) {
+    var th = document.createElement('th');
+    th.textContent = h;
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr);
+  table.appendChild(thead);
+  table.appendChild(document.createElement('tbody'));
+  return table;
+}
+
+function addCell(tr, text, isEmpty) {
+  var td = document.createElement('td');
+  if (isEmpty || text === null || text === undefined || text === '') {
+    td.className = 'cell-empty';
+    td.textContent = isEmpty ? '(empty)' : (text || '(empty)');
+  } else {
+    td.textContent = text;
+  }
+  tr.appendChild(td);
+}
+
+function addStatusCell(tr, status) {
+  var td = document.createElement('td');
+  td.className = 'status-cell status-' + statusClass(status);
+  td.textContent = statusLabel(status);
+  tr.appendChild(td);
+}
+
+function statusClass(status) {
+  if (status === 'source-only') return 'source-only';
+  if (status === 'target-only') return 'target-only';
+  return status; // 'match' or 'diff'
+}
+
+function statusLabel(status) {
+  switch (status) {
+    case 'match': return 'Match';
+    case 'diff': return 'Different';
+    case 'source-only': return 'Source Only';
+    case 'target-only': return 'Target Only';
+    default: return status;
+  }
+}
+
+function countNonMatch(arr) {
+  if (!arr) return 0;
+  return arr.filter(function(x) { return x.status !== 'match'; }).length;
+}
+
+function countIncomingDiffs(arr) {
+  if (!arr) return 0;
+  return arr.reduce(function(acc, g) {
+    return acc + g.members.filter(function(m) { return m.status !== 'match'; }).length;
+  }, 0);
+}
+
+function countJunctionDiffs(arr) {
+  if (!arr) return 0;
+  return arr.reduce(function(acc, g) {
+    return acc + g.members.filter(function(m) { return m.status !== 'match'; }).length;
+  }, 0);
+}
+
+// ---- Export ----
+function exportReport() {
+  if (!diffResult) return;
+
+  var report = {
+    generated: new Date().toISOString(),
+    sourceInstance: diffResult.sourceInstance,
+    targetInstance: diffResult.targetInstance,
+    counts: diffResult.counts,
+    records: {}
+  };
+
+  diffResult.orderedKeys.forEach(function(key) {
+    var rec = diffResult.records[key];
+    report.records[key] = {
+      status: rec.status,
+      fieldDiffs: rec.fields.filter(function(f) { return f.status !== 'match'; }),
+      outgoingDiffs: rec.outgoing.filter(function(o) { return o.status !== 'match'; }).map(function(o) {
+        var item = { field: o.field, sourceDisplay: o.sourceDisplay, targetDisplay: o.targetDisplay, status: o.status };
+        if (o.fieldDiffs && o.fieldDiffs.length) item.fieldDiffs = o.fieldDiffs.filter(function(f) { return f.status !== 'match'; });
+        return item;
+      }),
+      incomingDiffs: rec.incoming.filter(function(i) { return i.status !== 'match'; }).map(function(g) {
+        return { relation: g.relation, members: g.members.filter(function(m) { return m.status !== 'match'; }).map(function(m) {
+          var item = { key: m.key, display: m.display, status: m.status };
+          if (m.fieldDiffs && m.fieldDiffs.length) item.fieldDiffs = m.fieldDiffs.filter(function(f) { return f.status !== 'match'; });
+          return item;
+        }) };
+      }),
+      junctionDiffs: rec.junctions.filter(function(j) { return j.status !== 'match'; }).map(function(g) {
+        return { table: g.table, members: g.members.filter(function(m) { return m.status !== 'match'; }).map(function(m) {
+          var item = { key: m.key, display: m.display, status: m.status };
+          if (m.fieldDiffs && m.fieldDiffs.length) item.fieldDiffs = m.fieldDiffs.filter(function(f) { return f.status !== 'match'; });
+          return item;
+        }) };
+      })
+    };
+  });
+
+  var json = JSON.stringify(report, null, 2);
+  var blob = new Blob([json], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'diff-report-' + diffResult.sourceInstance + '-vs-' + diffResult.targetInstance + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ---- Keyboard shortcuts ----
+document.addEventListener('keydown', function(e) {
+  if (!diffResult) return;
+  var keys = diffResult.orderedKeys;
+  if (!keys.length) return;
+
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    var currentIdx = selectedRecordKey ? keys.indexOf(selectedRecordKey) : -1;
+    var nextIdx;
+    if (e.key === 'ArrowDown') {
+      nextIdx = currentIdx < keys.length - 1 ? currentIdx + 1 : 0;
+    } else {
+      nextIdx = currentIdx > 0 ? currentIdx - 1 : keys.length - 1;
+    }
+    selectRecord(keys[nextIdx]);
+    // Scroll nav item into view
+    var navItem = document.querySelector('.nav-item[data-key="' + CSS.escape(keys[nextIdx]) + '"]');
+    if (navItem) navItem.scrollIntoView({ block: 'nearest' });
+  }
+});
+
+/* ============================================================
+   Live Compare Mode — JavaScript
+   ============================================================ */
+
+// ---- Live Compare State ----
+var liveMode = false;
+var liveSelectedTable = '';
+var liveDiscoveredRels = null;
+var liveAborted = false;
+var _tableSearchTimer = null;
+
+// ---- Mode Toggle ----
+function setMode(mode) {
+  liveMode = (mode === 'live');
+  document.getElementById('modeFileBtn').classList.toggle('active', !liveMode);
+  document.getElementById('modeLiveBtn').classList.toggle('active', liveMode);
+  document.getElementById('fileUploadActions').classList.toggle('hidden', liveMode);
+  document.getElementById('liveCompareActions').classList.toggle('hidden', !liveMode);
+
+  // Toggle panels
+  var welcomeEl = document.getElementById('welcomeState');
+  var configEl = document.getElementById('liveConfigPanel');
+  var detailEl = document.getElementById('detailContent');
+
+  if (liveMode) {
+    // Show config panel if no results yet
+    if (!diffResult) {
+      welcomeEl.style.display = 'none';
+      configEl.classList.add('visible');
+      detailEl.style.display = 'none';
+    }
+  } else {
+    configEl.classList.remove('visible');
+    if (!diffResult) {
+      welcomeEl.style.display = '';
+      detailEl.style.display = 'none';
+    }
+  }
+}
+
+// ---- Table Search (debounced autocomplete) ----
+function onTableSearchInput() {
+  var query = document.getElementById('liveTableSearch').value.trim();
+  if (_tableSearchTimer) clearTimeout(_tableSearchTimer);
+
+  if (query.length < 2) {
+    document.getElementById('liveTableDropdown').classList.remove('visible');
+    return;
+  }
+
+  _tableSearchTimer = setTimeout(function() {
+    var ga = new GlideAjax('InstanceDiffHelper');
+    ga.addParam('sysparm_name', 'searchTables');
+    ga.addParam('sysparm_query', query);
+    ga.getXMLAnswer(function(answer) {
+      try {
+        var tables = JSON.parse(answer);
+        renderTableDropdown(tables);
+      } catch (e) {
+        renderTableDropdown([]);
+      }
+    });
+  }, 300);
+}
+
+function renderTableDropdown(tables) {
+  var dd = document.getElementById('liveTableDropdown');
+  dd.innerHTML = '';
+
+  if (!tables || tables.length === 0) {
+    dd.classList.remove('visible');
+    return;
+  }
+
+  for (var i = 0; i < tables.length; i++) {
+    var item = document.createElement('div');
+    item.className = 'autocomplete-item';
+    item.innerHTML = '<span class="table-name">' + _esc(tables[i].name) + '</span>' +
+                     '<span class="table-label">' + _esc(tables[i].label) + '</span>';
+    item.setAttribute('data-table', tables[i].name);
+    item.addEventListener('click', (function(t) {
+      return function() { selectTable(t); };
+    })(tables[i].name));
+    dd.appendChild(item);
+  }
+  dd.classList.add('visible');
+}
+
+function selectTable(tableName) {
+  liveSelectedTable = tableName;
+  document.getElementById('liveTableSearch').value = '';
+  document.getElementById('liveTableSelected').value = tableName;
+  document.getElementById('liveTableDropdown').classList.remove('visible');
+  document.getElementById('discoverBtn').disabled = false;
+
+  // Reset relationship area
+  liveDiscoveredRels = null;
+  document.getElementById('relCheckboxArea').innerHTML =
+    '<div class="rel-placeholder">Click "Discover Relationships" to find related tables.</div>';
+
+  // Load fields for business key dropdown
+  loadTableFields(tableName);
+  updateLiveCompareButton();
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+  var wrap = document.querySelector('.autocomplete-wrap');
+  if (wrap && !wrap.contains(e.target)) {
+    document.getElementById('liveTableDropdown').classList.remove('visible');
+  }
+});
+
+// ---- Field Loading ----
+function loadTableFields(table) {
+  var ga = new GlideAjax('InstanceDiffHelper');
+  ga.addParam('sysparm_name', 'getTableFields');
+  ga.addParam('sysparm_table', table);
+  ga.getXMLAnswer(function(answer) {
+    try {
+      var fields = JSON.parse(answer);
+      populateBusinessKeyDropdown(fields);
+    } catch (e) {
+      populateBusinessKeyDropdown([]);
+    }
+  });
+}
+
+function populateBusinessKeyDropdown(fields) {
+  var sel = document.getElementById('liveBusinessKey');
+  sel.innerHTML = '<option value="">-- select --</option>';
+
+  var preferred = ['name', 'number', 'sys_name', 'user_name', 'title'];
+  var autoSelect = '';
+
+  for (var i = 0; i < fields.length; i++) {
+    var f = fields[i];
+    if (!f.element) continue;
+    var opt = document.createElement('option');
+    opt.value = f.element;
+    opt.textContent = f.element + (f.label && f.label !== f.element ? ' (' + f.label + ')' : '');
+    sel.appendChild(opt);
+
+    if (!autoSelect && preferred.indexOf(f.element) !== -1) {
+      autoSelect = f.element;
+    }
+  }
+
+  if (autoSelect) sel.value = autoSelect;
+  updateLiveCompareButton();
+}
+
+// ---- Relationship Discovery ----
+function discoverRelationships() {
+  if (!liveSelectedTable) return;
+
+  var area = document.getElementById('relCheckboxArea');
+  area.innerHTML = '<div class="rel-placeholder">Discovering relationships...</div>';
+
+  var ga = new GlideAjax('InstanceDiffHelper');
+  ga.addParam('sysparm_name', 'discoverRelationships');
+  ga.addParam('sysparm_table', liveSelectedTable);
+  ga.getXMLAnswer(function(answer) {
+    try {
+      liveDiscoveredRels = JSON.parse(answer);
+      renderRelationshipCheckboxes(liveDiscoveredRels);
+    } catch (e) {
+      area.innerHTML = '<div class="rel-placeholder">Failed to parse response.</div>';
+    }
+  });
+}
+
+function renderRelationshipCheckboxes(rels) {
+  var area = document.getElementById('relCheckboxArea');
+  area.innerHTML = '';
+
+  var outKeys = Object.keys(rels.outgoing_refs || {});
+  var incKeys = Object.keys(rels.incoming_refs || {});
+  var juncKeys = Object.keys(rels.junctions || {});
+
+  if (outKeys.length === 0 && incKeys.length === 0 && juncKeys.length === 0) {
+    area.innerHTML = '<div class="rel-placeholder">No relationships discovered for this table.</div>';
+    return;
+  }
+
+  if (outKeys.length > 0) {
+    area.appendChild(createRelGroup('Outgoing References', outKeys, rels.outgoing_refs, 'out'));
+  }
+  if (incKeys.length > 0) {
+    area.appendChild(createRelGroup('Incoming References', incKeys, rels.incoming_refs, 'inc'));
+  }
+  if (juncKeys.length > 0) {
+    area.appendChild(createRelGroup('Junction Tables', juncKeys, rels.junctions, 'junc'));
+  }
+}
+
+function createRelGroup(title, keys, data, prefix) {
+  var div = document.createElement('div');
+  div.className = 'rel-group';
+
+  var h = document.createElement('div');
+  h.className = 'rel-group-title';
+  h.textContent = title + ' (' + keys.length + ')';
+  div.appendChild(h);
+
+  var list = document.createElement('div');
+  list.className = 'rel-check-list';
+
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var info = data[key];
+    var item = document.createElement('label');
+    item.className = 'rel-check-item';
+
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.setAttribute('data-rel-type', prefix);
+    cb.setAttribute('data-rel-key', key);
+    item.appendChild(cb);
+
+    var label = document.createElement('span');
+    if (prefix === 'out') {
+      label.textContent = key + ' \u2192 ' + info.table;
+    } else if (prefix === 'inc') {
+      label.textContent = info.table + '.' + info.field + ' \u2192 here';
+    } else {
+      label.textContent = info.junction_table;
+    }
+    item.appendChild(label);
+
+    var detail = document.createElement('span');
+    detail.className = 'rel-detail';
+    if (prefix === 'out') {
+      detail.textContent = info.label || '';
+    } else if (prefix === 'junc') {
+      detail.textContent = info.to_field + ' \u2192 ' + info.to_table;
+    }
+    item.appendChild(detail);
+
+    list.appendChild(item);
+  }
+
+  div.appendChild(list);
+  return div;
+}
+
+// ---- Validation ----
+function updateLiveCompareButton() {
+  var table = liveSelectedTable;
+  var bk = document.getElementById('liveBusinessKey').value;
+  var url = document.getElementById('liveTargetUrl').value.trim();
+  var user = document.getElementById('liveTargetUser').value.trim();
+  var pass = document.getElementById('liveTargetPass').value;
+
+  var ready = !!(table && bk && url && user && pass);
+  document.getElementById('liveCompareBtn').disabled = !ready;
+}
+
+// ---- Build Config from UI ----
+function buildLiveConfig() {
+  var checkedRels = document.querySelectorAll('#relCheckboxArea input[type="checkbox"]:checked');
+  var toRels = [], fromRels = [], juncRels = [];
+
+  for (var i = 0; i < checkedRels.length; i++) {
+    var cb = checkedRels[i];
+    var type = cb.getAttribute('data-rel-type');
+    var key = cb.getAttribute('data-rel-key');
+
+    if (type === 'out' && liveDiscoveredRels && liveDiscoveredRels.outgoing_refs[key]) {
+      var outInfo = liveDiscoveredRels.outgoing_refs[key];
+      toRels.push({
+        fromTable: liveSelectedTable,
+        via: key,
+        toTable: outInfo.table
+      });
+    } else if (type === 'inc' && liveDiscoveredRels && liveDiscoveredRels.incoming_refs[key]) {
+      var incInfo = liveDiscoveredRels.incoming_refs[key];
+      fromRels.push({
+        fromTable: incInfo.table,
+        via: incInfo.field,
+        toTable: liveSelectedTable,
+        identifiedBy: 'sys_id'
+      });
+    } else if (type === 'junc' && liveDiscoveredRels && liveDiscoveredRels.junctions[key]) {
+      var juncInfo = liveDiscoveredRels.junctions[key];
+      juncRels.push({
+        junctionTable: juncInfo.junction_table,
+        via: juncInfo.from_field,
+        relatedTable: juncInfo.to_table,
+        relatedField: juncInfo.to_field
+      });
+    }
+  }
+
+  return {
+    base_table: liveSelectedTable,
+    query: document.getElementById('liveQuery').value.trim(),
+    identifiedBy: document.getElementById('liveBusinessKey').value,
+    maxRecords: parseInt(document.getElementById('liveMaxRecords').value, 10) || 500,
+    relations: { to: toRels, from: fromRels, junctions: juncRels }
+  };
+}
+
+// ---- Execute Live Compare ----
+function executeLiveCompare() {
+  var config = buildLiveConfig();
+  liveAborted = false;
+
+  showProgress('Exporting local data...', 'Querying ' + config.base_table + ' on this instance');
+
+  var ga1 = new GlideAjax('InstanceDiffHelper');
+  ga1.addParam('sysparm_name', 'exportLocalData');
+  ga1.addParam('sysparm_config', JSON.stringify(config));
+  ga1.getXMLAnswer(function(answer1) {
+    if (liveAborted) return;
+
+    try {
+      var localResult = JSON.parse(answer1);
+      if (localResult.error) {
+        showProgressError('Local export failed: ' + localResult.error);
+        return;
+      }
+      sourceData = localResult;
+    } catch (e) {
+      showProgressError('Failed to parse local export response.');
+      return;
+    }
+
+    updateProgress('Exporting target data...', 'Querying ' + config.base_table + ' on target instance');
+
+    // Add target credentials to config for remote call
+    var remoteConfig = JSON.parse(JSON.stringify(config));
+    remoteConfig.target_url = document.getElementById('liveTargetUrl').value.trim();
+    remoteConfig.target_user = document.getElementById('liveTargetUser').value.trim();
+    remoteConfig.target_pass = document.getElementById('liveTargetPass').value;
+
+    var ga2 = new GlideAjax('InstanceDiffHelper');
+    ga2.addParam('sysparm_name', 'exportRemoteData');
+    ga2.addParam('sysparm_config', JSON.stringify(remoteConfig));
+    ga2.getXMLAnswer(function(answer2) {
+      if (liveAborted) return;
+
+      try {
+        var remoteResult = JSON.parse(answer2);
+        if (remoteResult.error) {
+          showProgressError('Target export failed: ' + remoteResult.error);
+          return;
+        }
+        targetData = remoteResult;
+      } catch (e) {
+        showProgressError('Failed to parse target export response.');
+        return;
+      }
+
+      hideProgress();
+
+      // Hide config panel, run comparison
+      document.getElementById('liveConfigPanel').classList.remove('visible');
+      runComparison();
+    });
+  });
+}
+
+// ---- Progress Helpers ----
+function showProgress(step, detail) {
+  var overlay = document.getElementById('progressOverlay');
+  overlay.classList.add('visible');
+  document.getElementById('progressSpinner').style.display = '';
+  document.getElementById('progressStep').textContent = step || 'Processing...';
+  document.getElementById('progressDetail').textContent = detail || '';
+  document.getElementById('progressError').classList.remove('visible');
+}
+
+function updateProgress(step, detail) {
+  document.getElementById('progressStep').textContent = step || '';
+  document.getElementById('progressDetail').textContent = detail || '';
+}
+
+function showProgressError(msg) {
+  document.getElementById('progressSpinner').style.display = 'none';
+  document.getElementById('progressStep').textContent = 'Error';
+  document.getElementById('progressDetail').textContent = '';
+  var errEl = document.getElementById('progressError');
+  errEl.textContent = msg;
+  errEl.classList.add('visible');
+}
+
+function hideProgress() {
+  document.getElementById('progressOverlay').classList.remove('visible');
+}
+
+function cancelLiveCompare() {
+  liveAborted = true;
+  hideProgress();
+}
+
+// ---- HTML escape helper ----
+function _esc(str) {
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str || ''));
+  return div.innerHTML;
+}
+]]>
+</script>
+
+</body>
+</html>
+</j:jelly>

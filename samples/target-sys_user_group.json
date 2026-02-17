@@ -1,0 +1,230 @@
+{
+  "export_meta": {
+    "instance_name": "xtypeqa",
+    "base_table": "sys_user_group",
+    "query": "nameLIKExtype",
+    "exportedAt": "2026-02-14 09:33:30",
+    "totalRecords": 2
+  },
+  "schema": null,
+  "data": {
+    "base_records": [
+      {
+        "business_key": "xtype",
+        "fields": {
+          "sys_mod_count": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "name": {
+            "value": "xtype",
+            "display_value": "xtype"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {},
+        "incoming": {},
+        "junctions": {}
+      },
+      {
+        "business_key": "xtype_admin",
+        "fields": {
+          "manager": {
+            "value": "6816f79cc0a8016401c5a33be04be441",
+            "display_value": "System Administrator"
+          },
+          "sys_mod_count": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "name": {
+            "value": "xtype_admin",
+            "display_value": "xtype_admin"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {
+          "manager": {
+            "business_key": "System Administrator",
+            "display_value": "System Administrator",
+            "table": "sys_user",
+            "fields": {
+              "calendar_integration": {
+                "value": "1",
+                "display_value": "Outlook"
+              },
+              "user_password": {
+                "value": "$s$GbBQ6Fm1qCJKng9G22hNhjGcHztOSVN81oQcTiPvwX4=$j1H5KsI5n9MKpqQgxHkg4gK8yJ/4WLpoSIe0AjLjQT8=",
+                "display_value": "********"
+              },
+              "last_login_time": {
+                "value": "2026-02-13 09:46:03",
+                "display_value": "2026-02-13 01:46:03"
+              },
+              "last_login_device": {
+                "value": "213.225.36.193",
+                "display_value": "213.225.36.193"
+              },
+              "hashed_user_id": {
+                "value": "5df770fa60fb6ae1caf0326127e92a77c844a1b5484ae8adb201a396877b22c2",
+                "display_value": "5df770fa60fb6ae1caf0326127e92a77c844a1b5484ae8adb201a396877b22c2"
+              },
+              "web_service_access_only": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "notification": {
+                "value": "2",
+                "display_value": "Enable"
+              },
+              "enable_multifactor_authn": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_domain": {
+                "value": "global",
+                "display_value": "global"
+              },
+              "vip": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "fax": {
+                "value": "",
+                "display_value": ""
+              },
+              "identity_type": {
+                "value": "unclassified",
+                "display_value": "-"
+              },
+              "accumulated_roles": {
+                "value": "START,admin,END",
+                "display_value": "START,admin,END"
+              },
+              "last_login": {
+                "value": "2026-02-13",
+                "display_value": "2026-02-13"
+              },
+              "active": {
+                "value": "1",
+                "display_value": "true"
+              },
+              "sys_domain_path": {
+                "value": "/",
+                "display_value": "/"
+              },
+              "name": {
+                "value": "System Administrator",
+                "display_value": "System Administrator"
+              },
+              "password_needs_reset": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "user_name": {
+                "value": "admin",
+                "display_value": "admin"
+              },
+              "failed_attempts": {
+                "value": "0",
+                "display_value": "0"
+              },
+              "roles": {
+                "value": "admin",
+                "display_value": "admin"
+              },
+              "manager_hp1": {
+                "value": "/AULYX",
+                "display_value": "/AULYX"
+              },
+              "title": {
+                "value": "System Administrator",
+                "display_value": "System Administrator"
+              },
+              "sys_class_name": {
+                "value": "sys_user",
+                "display_value": "User"
+              },
+              "sys_id": {
+                "value": "6816f79cc0a8016401c5a33be04be441",
+                "display_value": "6816f79cc0a8016401c5a33be04be441"
+              },
+              "federated_id": {
+                "value": "HhkFBhCiIHFRxf/KrYtQm2bwpdj8m9VbxzQhu0RwnMk=",
+                "display_value": "HhkFBhCiIHFRxf/KrYtQm2bwpdj8m9VbxzQhu0RwnMk="
+              },
+              "internal_integration_user": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "mobile_phone": {
+                "value": "1",
+                "display_value": "1"
+              },
+              "first_name": {
+                "value": "System",
+                "display_value": "System"
+              },
+              "email": {
+                "value": "admin@xtype.io",
+                "display_value": "admin@xtype.io"
+              },
+              "locked_out": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_mod_count": {
+                "value": "80",
+                "display_value": "80"
+              },
+              "last_name": {
+                "value": "Administrator",
+                "display_value": "Administrator"
+              },
+              "time_zone": {
+                "value": "Europe/Berlin",
+                "display_value": "Europe/Berlin"
+              },
+              "sys_tags": {
+                "value": "",
+                "display_value": ""
+              }
+            }
+          }
+        },
+        "incoming": {},
+        "junctions": {}
+      }
+    ]
+  }
+}

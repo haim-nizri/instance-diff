@@ -1,0 +1,1157 @@
+{
+  "export_meta": {
+    "instance_name": "xtypedev01",
+    "base_table": "sys_user_group",
+    "query": "nameLIKExtype",
+    "exportedAt": "2026-02-14 09:33:08",
+    "totalRecords": 5
+  },
+  "schema": null,
+  "data": {
+    "base_records": [
+      {
+        "business_key": "Ora xtype group",
+        "fields": {
+          "parent": {
+            "value": "b85d44954a3623120004689b2d5dd60a",
+            "display_value": "CAB Approval test"
+          },
+          "manager": {
+            "value": "9860b83cff73a210e7e5f7c5fc4fd928",
+            "display_value": "Alexandra Vladut"
+          },
+          "sys_mod_count": {
+            "value": "2",
+            "display_value": "2"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "points": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "name": {
+            "value": "Ora xtype group",
+            "display_value": "Ora xtype group"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {
+          "manager": {
+            "business_key": "Alexandra Vladut",
+            "display_value": "Alexandra Vladut",
+            "table": "sys_user",
+            "fields": {
+              "calendar_integration": {
+                "value": "1",
+                "display_value": "Outlook"
+              },
+              "user_password": {
+                "value": "$s$KhebmFM1E7Ny73JShFxTUphVGsEmWpExsnvmAP6qIa8=$Z0vnQHaHvGVuAAfa+8gZ8zq+YwubmsA8mVD0ffws8SU=",
+                "display_value": "********"
+              },
+              "last_login_time": {
+                "value": "2026-02-03 19:41:35",
+                "display_value": "2026-02-03 11:41:35"
+              },
+              "last_login_device": {
+                "value": "92.80.193.176",
+                "display_value": "92.80.193.176"
+              },
+              "hashed_user_id": {
+                "value": "669123c1fbca529739b403e322b867071b3ab55ce55f96c86358384ec142933a",
+                "display_value": "669123c1fbca529739b403e322b867071b3ab55ce55f96c86358384ec142933a"
+              },
+              "web_service_access_only": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "notification": {
+                "value": "2",
+                "display_value": "Enable"
+              },
+              "enable_multifactor_authn": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_domain": {
+                "value": "global",
+                "display_value": "global"
+              },
+              "vip": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "fax": {
+                "value": "",
+                "display_value": ""
+              },
+              "identity_type": {
+                "value": "unclassified",
+                "display_value": "-"
+              },
+              "last_login": {
+                "value": "2026-02-03",
+                "display_value": "2026-02-03"
+              },
+              "active": {
+                "value": "1",
+                "display_value": "true"
+              },
+              "sys_domain_path": {
+                "value": "/",
+                "display_value": "/"
+              },
+              "name": {
+                "value": "Alexandra Vladut",
+                "display_value": "Alexandra Vladut"
+              },
+              "password_needs_reset": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "user_name": {
+                "value": "alvl alexandra developer",
+                "display_value": "alvl alexandra developer"
+              },
+              "failed_attempts": {
+                "value": "0",
+                "display_value": "0"
+              },
+              "edu_status": {
+                "value": "faculty",
+                "display_value": "Faculty"
+              },
+              "sys_class_name": {
+                "value": "sys_user",
+                "display_value": "User"
+              },
+              "sys_id": {
+                "value": "9860b83cff73a210e7e5f7c5fc4fd928",
+                "display_value": "9860b83cff73a210e7e5f7c5fc4fd928"
+              },
+              "federated_id": {
+                "value": "WQ6383ifg+O9uDngu8fAWektX2aqCh0WxhwAdEzTMz0=",
+                "display_value": "WQ6383ifg+O9uDngu8fAWektX2aqCh0WxhwAdEzTMz0="
+              },
+              "internal_integration_user": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "first_name": {
+                "value": "Alexandra",
+                "display_value": "Alexandra"
+              },
+              "email": {
+                "value": "alexandra.vladut@xtype.io",
+                "display_value": "alexandra.vladut@xtype.io"
+              },
+              "locked_out": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_mod_count": {
+                "value": "52",
+                "display_value": "52"
+              },
+              "last_name": {
+                "value": "Vladut",
+                "display_value": "Vladut"
+              },
+              "time_zone": {
+                "value": "Europe/Zurich",
+                "display_value": "Europe/Zurich"
+              },
+              "sys_tags": {
+                "value": "",
+                "display_value": ""
+              }
+            }
+          }
+        },
+        "incoming": {
+          "incident.assignment_group": [
+            {
+              "business_key": "552c48888c033300964f4932b03eb092",
+              "display_value": "INC0010112",
+              "fields": {
+                "upon_reject": {
+                  "value": "cancel",
+                  "display_value": "Cancel all future Tasks"
+                },
+                "approval_history": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "number": {
+                  "value": "INC0010112",
+                  "display_value": "INC0010112"
+                },
+                "state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "knowledge": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "impact": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "active": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "priority": {
+                  "value": "5",
+                  "display_value": "5 - Planning"
+                },
+                "sys_domain_path": {
+                  "value": "/",
+                  "display_value": "/"
+                },
+                "business_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval_set": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "u_testt": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "short_description": {
+                  "value": "Assessment :  ATF Assessor",
+                  "display_value": "Assessment :  ATF Assessor"
+                },
+                "work_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "notify": {
+                  "value": "1",
+                  "display_value": "Do Not Notify"
+                },
+                "sys_class_name": {
+                  "value": "incident",
+                  "display_value": "Incident"
+                },
+                "follow_up": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reassignment_count": {
+                  "value": "1",
+                  "display_value": "1"
+                },
+                "hierarchical_variables": {
+                  "value": "variable_pool",
+                  "display_value": "variable_pool"
+                },
+                "sla_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "comments_and_work_notes": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "escalation": {
+                  "value": "0",
+                  "display_value": "Normal"
+                },
+                "upon_approval": {
+                  "value": "proceed",
+                  "display_value": "Proceed to Next Task"
+                },
+                "made_sla": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "child_incidents": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "task_effective_number": {
+                  "value": "INC0010112",
+                  "display_value": "INC0010112"
+                },
+                "opened_by": {
+                  "value": "6816f79cc0a8016401c5a33be04be441",
+                  "display_value": "System Administrator"
+                },
+                "user_input": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_domain": {
+                  "value": "global",
+                  "display_value": "global"
+                },
+                "closed_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "time_worked": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "expected_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "opened_at": {
+                  "value": "2019-07-29 18:48:43",
+                  "display_value": "2019-07-29 11:48:43"
+                },
+                "work_end": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reopened_time": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "resolved_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "caller_id": {
+                  "value": "005d500b536073005e0addeeff7b12f4",
+                  "display_value": "survey user"
+                },
+                "work_notes": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "assignment_group": {
+                  "value": "095a76daff23ee10e7e5f7c5fc4fd951",
+                  "display_value": "Ora xtype group"
+                },
+                "calendar_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_id": {
+                  "value": "552c48888c033300964f4932b03eb092",
+                  "display_value": "552c48888c033300964f4932b03eb092"
+                },
+                "incident_state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "urgency": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "activity_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "severity": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "comments": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval": {
+                  "value": "not requested",
+                  "display_value": "Not Yet Requested"
+                },
+                "due_date": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_mod_count": {
+                  "value": "1",
+                  "display_value": "1"
+                },
+                "reopen_count": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "sys_tags": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "category": {
+                  "value": "inquiry",
+                  "display_value": "Inquiry / Help"
+                }
+              }
+            }
+          ]
+        },
+        "junctions": {}
+      },
+      {
+        "business_key": "ServiceNow xtype Admins",
+        "fields": {
+          "roles": {
+            "value": "",
+            "display_value": ""
+          },
+          "sys_mod_count": {
+            "value": "1",
+            "display_value": "1"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "points": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "name": {
+            "value": "ServiceNow xtype Admins",
+            "display_value": "ServiceNow xtype Admins"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {},
+        "incoming": {
+          "incident.assignment_group": [
+            {
+              "business_key": "a83820b58f723300e7e16c7827bdeed2",
+              "display_value": "INC0010111",
+              "fields": {
+                "upon_reject": {
+                  "value": "cancel",
+                  "display_value": "Cancel all future Tasks"
+                },
+                "approval_history": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "number": {
+                  "value": "INC0010111",
+                  "display_value": "INC0010111"
+                },
+                "state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "knowledge": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "impact": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "active": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "priority": {
+                  "value": "5",
+                  "display_value": "5 - Planning"
+                },
+                "sys_domain_path": {
+                  "value": "/",
+                  "display_value": "/"
+                },
+                "business_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval_set": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "u_testt": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "short_description": {
+                  "value": "ATF : Test1",
+                  "display_value": "ATF : Test1"
+                },
+                "work_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "notify": {
+                  "value": "1",
+                  "display_value": "Do Not Notify"
+                },
+                "sys_class_name": {
+                  "value": "incident",
+                  "display_value": "Incident"
+                },
+                "follow_up": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reassignment_count": {
+                  "value": "1",
+                  "display_value": "1"
+                },
+                "hierarchical_variables": {
+                  "value": "variable_pool",
+                  "display_value": "variable_pool"
+                },
+                "sla_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "comments_and_work_notes": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "escalation": {
+                  "value": "0",
+                  "display_value": "Normal"
+                },
+                "upon_approval": {
+                  "value": "proceed",
+                  "display_value": "Proceed to Next Task"
+                },
+                "made_sla": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "child_incidents": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "task_effective_number": {
+                  "value": "INC0010111",
+                  "display_value": "INC0010111"
+                },
+                "opened_by": {
+                  "value": "6816f79cc0a8016401c5a33be04be441",
+                  "display_value": "System Administrator"
+                },
+                "user_input": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_domain": {
+                  "value": "global",
+                  "display_value": "global"
+                },
+                "closed_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "time_worked": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "expected_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "opened_at": {
+                  "value": "2019-07-22 21:04:57",
+                  "display_value": "2019-07-22 14:04:57"
+                },
+                "work_end": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reopened_time": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "resolved_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "caller_id": {
+                  "value": "6816f79cc0a8016401c5a33be04be441",
+                  "display_value": "System Administrator"
+                },
+                "work_notes": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "assignment_group": {
+                  "value": "447d7d383320ea50f3a780a19e5c7bd0",
+                  "display_value": "ServiceNow xtype Admins"
+                },
+                "calendar_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_id": {
+                  "value": "a83820b58f723300e7e16c7827bdeed2",
+                  "display_value": "a83820b58f723300e7e16c7827bdeed2"
+                },
+                "incident_state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "urgency": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "activity_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "severity": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "comments": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval": {
+                  "value": "not requested",
+                  "display_value": "Not Yet Requested"
+                },
+                "due_date": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_mod_count": {
+                  "value": "2",
+                  "display_value": "2"
+                },
+                "reopen_count": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "sys_tags": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "category": {
+                  "value": "inquiry",
+                  "display_value": "Inquiry / Help"
+                }
+              }
+            }
+          ]
+        },
+        "junctions": {}
+      },
+      {
+        "business_key": "ServiceNow xtype roles",
+        "fields": {
+          "roles": {
+            "value": "",
+            "display_value": ""
+          },
+          "sys_mod_count": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "points": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "name": {
+            "value": "ServiceNow xtype roles",
+            "display_value": "ServiceNow xtype roles"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {},
+        "incoming": {},
+        "junctions": {}
+      },
+      {
+        "business_key": "xtype ServiceNow Developers",
+        "fields": {
+          "roles": {
+            "value": "",
+            "display_value": ""
+          },
+          "sys_mod_count": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "points": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "name": {
+            "value": "xtype ServiceNow Developers",
+            "display_value": "xtype ServiceNow Developers"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {},
+        "incoming": {},
+        "junctions": {}
+      },
+      {
+        "business_key": "xtype_admin",
+        "fields": {
+          "manager": {
+            "value": "6816f79cc0a8016401c5a33be04be441",
+            "display_value": "System Administrator"
+          },
+          "roles": {
+            "value": "",
+            "display_value": ""
+          },
+          "sys_mod_count": {
+            "value": "1",
+            "display_value": "1"
+          },
+          "description": {
+            "value": "Test",
+            "display_value": "Test"
+          },
+          "active": {
+            "value": "1",
+            "display_value": "true"
+          },
+          "sys_tags": {
+            "value": "",
+            "display_value": ""
+          },
+          "points": {
+            "value": "0",
+            "display_value": "0"
+          },
+          "name": {
+            "value": "xtype_admin",
+            "display_value": "xtype_admin"
+          },
+          "exclude_manager": {
+            "value": "0",
+            "display_value": "false"
+          },
+          "include_members": {
+            "value": "0",
+            "display_value": "false"
+          }
+        },
+        "outgoing": {
+          "manager": {
+            "business_key": "System Administrator",
+            "display_value": "System Administrator",
+            "table": "sys_user",
+            "fields": {
+              "calendar_integration": {
+                "value": "1",
+                "display_value": "Outlook"
+              },
+              "user_password": {
+                "value": "$s$8XTUgTauUUOwFoqQJA+1XZA1Q2wx5LDA6MS8xwetyaU=$zmI9wbDNcBFNmLQtIFaXmNuRhm5nECvVMGs3nZS0hf8=",
+                "display_value": "********"
+              },
+              "last_login_time": {
+                "value": "2026-02-13 20:49:38",
+                "display_value": "2026-02-13 12:49:38"
+              },
+              "last_login_device": {
+                "value": "77.137.69.168",
+                "display_value": "77.137.69.168"
+              },
+              "hashed_user_id": {
+                "value": "5df770fa60fb6ae1caf0326127e92a77c844a1b5484ae8adb201a396877b22c2",
+                "display_value": "5df770fa60fb6ae1caf0326127e92a77c844a1b5484ae8adb201a396877b22c2"
+              },
+              "web_service_access_only": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "notification": {
+                "value": "2",
+                "display_value": "Enable"
+              },
+              "enable_multifactor_authn": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_domain": {
+                "value": "global",
+                "display_value": "global"
+              },
+              "vip": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "fax": {
+                "value": "",
+                "display_value": ""
+              },
+              "identity_type": {
+                "value": "unclassified",
+                "display_value": "-"
+              },
+              "accumulated_roles": {
+                "value": "START,admin,END",
+                "display_value": "START,admin,END"
+              },
+              "last_login": {
+                "value": "2026-02-13",
+                "display_value": "2026-02-13"
+              },
+              "active": {
+                "value": "1",
+                "display_value": "true"
+              },
+              "phone": {
+                "value": "0",
+                "display_value": "0"
+              },
+              "name": {
+                "value": "System Administrator",
+                "display_value": "System Administrator"
+              },
+              "password_needs_reset": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "user_name": {
+                "value": "admin",
+                "display_value": "admin"
+              },
+              "failed_attempts": {
+                "value": "0",
+                "display_value": "0"
+              },
+              "roles": {
+                "value": "admin",
+                "display_value": "admin"
+              },
+              "title": {
+                "value": "System Administrator 2",
+                "display_value": "System Administrator 2"
+              },
+              "sys_class_name": {
+                "value": "sys_user",
+                "display_value": "User"
+              },
+              "sys_id": {
+                "value": "6816f79cc0a8016401c5a33be04be441",
+                "display_value": "6816f79cc0a8016401c5a33be04be441"
+              },
+              "federated_id": {
+                "value": "iNE/5X5pGeyGaCbm6c3s+FHoSYZ4pKw+uYIHuExrag8=",
+                "display_value": "iNE/5X5pGeyGaCbm6c3s+FHoSYZ4pKw+uYIHuExrag8="
+              },
+              "internal_integration_user": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "department": {
+                "value": "a581ab703710200044e0bfc8bcbe5de8",
+                "display_value": "Finance"
+              },
+              "first_name": {
+                "value": "System",
+                "display_value": "System"
+              },
+              "email": {
+                "value": "admin@example.com",
+                "display_value": "admin@example.com"
+              },
+              "locked_out": {
+                "value": "0",
+                "display_value": "false"
+              },
+              "sys_mod_count": {
+                "value": "315",
+                "display_value": "315"
+              },
+              "last_name": {
+                "value": "Administrator",
+                "display_value": "Administrator"
+              },
+              "avatar": {
+                "value": "c148e1d13741310042106710ce41f149",
+                "display_value": "c148e1d13741310042106710ce41f149.iix"
+              },
+              "time_zone": {
+                "value": "US/Central",
+                "display_value": "US/Central"
+              },
+              "sys_tags": {
+                "value": "",
+                "display_value": ""
+              }
+            }
+          }
+        },
+        "incoming": {
+          "incident.assignment_group": [
+            {
+              "business_key": "60ec63da33aeba90f3a780a19e5c7be4",
+              "display_value": "INC0010062",
+              "fields": {
+                "upon_reject": {
+                  "value": "cancel",
+                  "display_value": "Cancel all future Tasks"
+                },
+                "approval_history": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "number": {
+                  "value": "INC0010062",
+                  "display_value": "INC0010062"
+                },
+                "state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "knowledge": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "impact": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "active": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "priority": {
+                  "value": "5",
+                  "display_value": "5 - Planning"
+                },
+                "sys_domain_path": {
+                  "value": "/",
+                  "display_value": "/"
+                },
+                "business_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval_set": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "u_testt": {
+                  "value": "0",
+                  "display_value": "false"
+                },
+                "short_description": {
+                  "value": "Test",
+                  "display_value": "Test"
+                },
+                "work_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "notify": {
+                  "value": "1",
+                  "display_value": "Do Not Notify"
+                },
+                "sys_class_name": {
+                  "value": "incident",
+                  "display_value": "Incident"
+                },
+                "follow_up": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reassignment_count": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "hierarchical_variables": {
+                  "value": "variable_pool",
+                  "display_value": "variable_pool"
+                },
+                "sla_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "comments_and_work_notes": {
+                  "value": "",
+                  "display_value": "2026-01-22 08:39:40 - Tobias Stanzel (Work notes)\nfdadf\n\n"
+                },
+                "escalation": {
+                  "value": "0",
+                  "display_value": "Normal"
+                },
+                "upon_approval": {
+                  "value": "proceed",
+                  "display_value": "Proceed to Next Task"
+                },
+                "made_sla": {
+                  "value": "1",
+                  "display_value": "true"
+                },
+                "child_incidents": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "task_effective_number": {
+                  "value": "INC0010062",
+                  "display_value": "INC0010062"
+                },
+                "opened_by": {
+                  "value": "c79e3efb1b45ed10639286a7624bcb30",
+                  "display_value": "Tobias Stanzel"
+                },
+                "user_input": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_domain": {
+                  "value": "global",
+                  "display_value": "global"
+                },
+                "closed_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "time_worked": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "expected_start": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "opened_at": {
+                  "value": "2026-01-22 16:39:25",
+                  "display_value": "2026-01-22 08:39:25"
+                },
+                "work_end": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "reopened_time": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "resolved_at": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "caller_id": {
+                  "value": "6816f79cc0a8016401c5a33be04be441",
+                  "display_value": "System Administrator"
+                },
+                "work_notes": {
+                  "value": "",
+                  "display_value": "2026-01-22 08:39:40 - Tobias Stanzel (Work notes)\nfdadf\n\n"
+                },
+                "assignment_group": {
+                  "value": "eebebefb1b45ed10639286a7624bcb6e",
+                  "display_value": "xtype_admin"
+                },
+                "calendar_duration": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_id": {
+                  "value": "60ec63da33aeba90f3a780a19e5c7be4",
+                  "display_value": "60ec63da33aeba90f3a780a19e5c7be4"
+                },
+                "incident_state": {
+                  "value": "1",
+                  "display_value": "New"
+                },
+                "urgency": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "activity_due": {
+                  "value": "",
+                  "display_value": "UNKNOWN"
+                },
+                "severity": {
+                  "value": "3",
+                  "display_value": "3 - Low"
+                },
+                "comments": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "approval": {
+                  "value": "not requested",
+                  "display_value": "Not Yet Requested"
+                },
+                "due_date": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "sys_mod_count": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "reopen_count": {
+                  "value": "0",
+                  "display_value": "0"
+                },
+                "sys_tags": {
+                  "value": "",
+                  "display_value": ""
+                },
+                "category": {
+                  "value": "inquiry",
+                  "display_value": "Inquiry / Help"
+                }
+              }
+            }
+          ]
+        },
+        "junctions": {}
+      }
+    ]
+  }
+}
